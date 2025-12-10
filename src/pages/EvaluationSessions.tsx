@@ -13,6 +13,7 @@ import type {
   StudentEnrollment,
   ProfessorSubject,
   CreateEvaluationSessionRequest,
+  ModuleSubject,
 } from '../types';
 
 export default function EvaluationSessions() {
@@ -27,6 +28,7 @@ export default function EvaluationSessions() {
   const [cuts, setCuts] = useState<Cut[]>([]);
   const [studentEnrollments, setStudentEnrollments] = useState<StudentEnrollment[]>([]);
   const [professorSubjects, setProfessorSubjects] = useState<ProfessorSubject[]>([]);
+  const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -58,6 +60,7 @@ export default function EvaluationSessions() {
         cutsRes,
         enrollmentsRes,
         professorSubjectsRes,
+        moduleSubjectsRes,
       ] = await Promise.all([
         apiClient.getEvaluationSessions(),
         apiClient.getStudents(),
@@ -69,6 +72,7 @@ export default function EvaluationSessions() {
         apiClient.getCuts(),
         apiClient.getStudentEnrollments(1, 1000),
         apiClient.getProfessorSubjects(1, 1000),
+        apiClient.getModuleSubjects(1, 1000),
       ]);
 
       setSessions(sessionsRes.items || []);
@@ -81,6 +85,7 @@ export default function EvaluationSessions() {
       setCuts(cutsRes.items || []);
       setStudentEnrollments(enrollmentsRes.items || []);
       setProfessorSubjects(professorSubjectsRes.items || []);
+      setModuleSubjects(moduleSubjectsRes.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
       console.error('Error loading data:', err);
@@ -292,7 +297,8 @@ export default function EvaluationSessions() {
                   .filter((ps) => !ps.isDeleted)
                   .map((ps) => {
                     const professor = professors.find(p => p.id === ps.professorId);
-                    const subject = subjects.find(s => s.id === ps.subjectId);
+                    const moduleSubject = moduleSubjects.find(ms => ms.id === ps.moduleSubjectId);
+                    const subject = moduleSubject ? subjects.find(s => s.id === moduleSubject.subjectId) : null;
                     const professorName = professor?.fullName || 'Profesor no encontrado';
                     const subjectName = subject?.name || `Materia ${subject?.subjectNumber || 'N/A'}`;
                     return (
@@ -315,7 +321,8 @@ export default function EvaluationSessions() {
                 {cuts
                   .filter((cut) => !cut.isDeleted)
                   .map((cut) => {
-                    const subject = subjects.find(s => s.id === cut.subjectId);
+                    const moduleSubject = moduleSubjects.find(ms => ms.id === cut.moduleSubjectId);
+                    const subject = moduleSubject ? subjects.find(s => s.id === moduleSubject.subjectId) : null;
                     return (
                       <option key={cut.id} value={cut.id}>
                         Corte {cut.cutNumber} - {subject?.name || `Materia ${subject?.subjectNumber || 'N/A'}`}

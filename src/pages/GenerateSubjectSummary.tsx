@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiClient } from '../services/api';
-import type { Subject, Professor, CutSummary } from '../types';
+import type { Subject, Professor, CutSummary, Module, Program, Period } from '../types';
 
 interface SubjectWithCompleteCuts {
   subjectId: string;

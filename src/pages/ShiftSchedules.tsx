@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiClient } from '../services/api';
-import type { ShiftSchedule, Shift, CreateShiftScheduleRequest, UpdateShiftScheduleRequest, Cut, Subject } from '../types';
+import type { ShiftSchedule, Shift, CreateShiftScheduleRequest, UpdateShiftScheduleRequest, Cut, Subject, ModuleSubject } from '../types';
 
 export default function ShiftSchedules() {
   const [schedules, setSchedules] = useState<ShiftSchedule[]>([]);

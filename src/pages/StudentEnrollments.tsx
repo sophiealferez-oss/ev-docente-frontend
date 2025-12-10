@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../services/api';
-import type { StudentEnrollment, Student, Program, Period, Module, Subject, CreateStudentEnrollmentRequest, PaginatedResponse } from '../types';
+import type { StudentEnrollment, Student, Program, Period, Module, Subject, CreateStudentEnrollmentRequest } from '../types';
 
 export default function StudentEnrollments() {
   const [enrollments, setEnrollments] = useState<Array<Omit<StudentEnrollment, 'subjectId'> & { subjectId?: string }>>([]);
@@ -212,59 +212,7 @@ export default function StudentEnrollments() {
     return 'N/A';
   };
 
-  // Función de depuración para ver IDs que no coinciden
-  const debugIds = () => {
-    console.log('=== DEPURACIÓN DE IDs ===');
-    console.log('Total de inscripciones:', enrollments.length);
-    console.log('Total de estudiantes:', students.length);
-    console.log('Total de programas:', programs.length);
-    console.log('Total de periodos:', periods.length);
-    console.log('Total de módulos:', modules.length);
-    console.log('Total de materias:', subjects.length);
 
-    // Verificar si hay campos vacíos
-    const emptyIds = enrollments.filter(e =>
-      !e.studentId || !e.programId || !e.periodId || !e.moduleId || !e.subjectId
-    );
-    console.log('Inscripciones con IDs vacíos:', emptyIds.length);
-
-    // Verificar IDs de estudiantes
-    const missingStudentIds = enrollments
-      .map(e => e.studentId)
-      .filter(id => id && !students.some(s => s.id === id));
-
-    // Verificar IDs de programas
-    const missingProgramIds = enrollments
-      .map(e => e.programId)
-      .filter(id => id && !programs.some(p => p.id === id));
-
-    // Verificar IDs de periodos
-    const missingPeriodIds = enrollments
-      .map(e => e.periodId)
-      .filter(id => id && !periods.some(p => p.id === id));
-
-    // Verificar IDs de módulos
-    const missingModuleIds = enrollments
-      .map(e => e.moduleId)
-      .filter(id => id && !modules.some(m => m.id === id));
-
-    // Verificar IDs de materias
-    const missingSubjectIds = enrollments
-      .map(e => e.subjectId)
-      .filter(id => id && !subjects.some(s => s.id === id));
-
-    console.log('IDs de estudiantes no encontrados:', missingStudentIds);
-    console.log('IDs de programas no encontrados:', missingProgramIds);
-    console.log('IDs de periodos no encontrados:', missingPeriodIds);
-    console.log('IDs de módulos no encontrados:', missingModuleIds);
-    console.log('IDs de materias no encontrados:', missingSubjectIds);
-
-    // Mostrar algunos ejemplos
-    console.log('Ejemplos de inscripciones:', enrollments.slice(0, 5));
-    console.log('Ejemplos de estudiantes:', students.slice(0, 5));
-
-    console.log('=== FIN DE DEPURACIÓN ===');
-  };
 
   return (
     <div className="max-w-6xl mx-auto p-4">
@@ -526,7 +474,7 @@ export default function StudentEnrollments() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="flex space-x-2">
                       <button
-                        onClick={() => handleEdit(enrollment)}
+                        onClick={() => handleEdit(enrollment as StudentEnrollment)}
                         className="text-blue-600 hover:text-blue-900 px-3 py-1 rounded hover:bg-blue-100"
                       >
                         Editar

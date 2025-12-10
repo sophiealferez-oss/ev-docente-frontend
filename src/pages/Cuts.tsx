@@ -89,11 +89,14 @@ export default function Cuts() {
         }
         await apiClient.updateCut(editingId, {
           id: editingId,
-          moduleSubjectId: cutData.moduleSubjectId,
+          subjectId: formData.subjectId,
           cutNumber: cutData.cutNumber
         });
       } else {
-        await apiClient.createCut(cutData);
+        await apiClient.createCut({
+        subjectId: formData.subjectId,
+        cutNumber: formData.cutNumber
+      });
       }
       resetForm();
       triggerRefresh();
