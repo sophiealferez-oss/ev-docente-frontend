@@ -44,36 +44,18 @@ export default function Cuts() {
     try {
       setLoading(true);
       setError(null);
-      // Solo incluir parámetros con valores válidos
-      const queryFilters: Record<string, string | number | boolean | undefined> = {};
-
-      if (debouncedSearch && debouncedSearch.trim()) {
-        queryFilters.Search = debouncedSearch.trim();
-      }
-
-      if (filters.state && filters.state !== '') {
-        queryFilters.State = filters.state;
-      }
-
-      if (filters.subjectId && filters.subjectId !== '') {
-        queryFilters.SubjectId = filters.subjectId;
-      }
-      const [cutsResponse, subjectsResponse, moduleSubjectsResponse] = await Promise.all([
-        apiClient.getCuts(currentPage, itemsPerPage, queryFilters), // Usar paginación
       const queryFilters = {
         Search: debouncedSearch || undefined,
         State: filters.state || 'active',
         ModuleSubjectId: filters.moduleSubjectId || undefined,
       };
       const [cutsResponse, subjectsResponse, moduleSubjectsResponse, modulesResponse] = await Promise.all([
-        apiClient.getCuts(1, 1000, queryFilters),
+        apiClient.getCuts(currentPage, itemsPerPage, queryFilters), // Usar paginación
         apiClient.getSubjects(),
         apiClient.getModuleSubjects(1, 1000),
         apiClient.getModules(),
       ]);
       setCuts(cutsResponse.items || []);
-      setSubjects(subjectsResponse.items || []);
-      setModuleSubjects(moduleSubjectsResponse.items || []);
 
       // Actualizar la información de paginación
       if (cutsResponse.totalCount !== undefined) {
@@ -83,6 +65,8 @@ export default function Cuts() {
         setTotalItems(0);
         setTotalPages(0);
       }
+      setSubjects(subjectsResponse.items || []);
+      setModuleSubjects(moduleSubjectsResponse.items || []);
       setModules(modulesResponse.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
@@ -91,8 +75,7 @@ export default function Cuts() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filters.state, filters.subjectId, currentPage, refreshKey]);
-  }, [debouncedSearch, filters.state, filters.moduleSubjectId, refreshKey]);
+  }, [debouncedSearch, filters.state, filters.moduleSubjectId, currentPage, refreshKey]);
 
   useEffect(() => {
     fetchData();
