@@ -11,6 +11,7 @@ import Cuts from '../pages/Cuts';
 import Shifts from '../pages/Shifts';
 import StudentEnrollments from '../pages/StudentEnrollments';
 import ProfessorSubjects from '../pages/ProfessorSubjects';
+import ModuleSubjects from '../pages/ModuleSubjects';
 import BaseQuestions from '../pages/BaseQuestions';
 import EvaluationSessions from '../pages/EvaluationSessions';
 import Evaluation from '../pages/Evaluation';
@@ -36,6 +37,7 @@ export default function AppRoutes() {
       <Route path="/shifts" element={<Shifts />} />
       <Route path="/student-enrollments" element={<StudentEnrollments />} />
       <Route path="/professor-subjects" element={<ProfessorSubjects />} />
+      <Route path="/module-subjects" element={<ModuleSubjects />} />
       <Route path="/base-questions" element={<BaseQuestions />} />
       <Route path="/sessions" element={<EvaluationSessions />} />
       <Route path="/shift-schedules" element={<ShiftSchedules />} />

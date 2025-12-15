@@ -583,7 +583,7 @@ class ApiClient {
 
   async createCut(data: import('../types').CreateCutRequest): Promise<string> {
     const backendData = {
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
       CutNumber: data.cutNumber,
     };
     return this.request<string>('/Cuts', {
@@ -595,7 +595,7 @@ class ApiClient {
   async updateCut(id: string, data: import('../types').UpdateCutRequest): Promise<void> {
     const backendData = {
       Id: id,
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
       CutNumber: data.cutNumber,
     };
     return this.request<void>(`/Cuts/${id}`, {
@@ -744,7 +744,7 @@ class ApiClient {
       ProgramId: data.programId,
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
     };
     return this.request<string>('/StudentEnrollments', {
       method: 'POST',
@@ -758,7 +758,7 @@ class ApiClient {
       ProgramId: data.programId,
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
     };
     return this.request<void>(`/StudentEnrollments/${id}`, {
       method: 'PUT',
@@ -811,6 +811,36 @@ class ApiClient {
   ): Promise<PaginatedResponse<ModuleSubject>> {
     const endpoint = this.buildPaginatedEndpoint('/ModuleSubjects', { page, pageSize }, filters);
     return this.request<PaginatedResponse<ModuleSubject>>(endpoint);
+  }
+
+  async createModuleSubject(data: import('../types').CreateModuleSubjectRequest): Promise<string> {
+    const backendData = {
+      SubjectId: data.subjectId,
+      ModuleId: data.moduleId,
+      SubjectNumber: data.subjectNumber,
+    };
+    return this.request<string>('/ModuleSubjects', {
+      method: 'POST',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async updateModuleSubject(data: import('../types').UpdateModuleSubjectRequest): Promise<void> {
+    const backendData = {
+      SubjectId: data.subjectId,
+      ModuleId: data.moduleId,
+      SubjectNumber: data.subjectNumber,
+    };
+    return this.request<void>(`/ModuleSubjects/${data.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async deleteModuleSubject(id: string): Promise<void> {
+    return this.request<void>(`/ModuleSubjects/${id}`, {
+      method: 'DELETE',
+    });
   }
 
   // Delete Evaluation Session (already have get and create)

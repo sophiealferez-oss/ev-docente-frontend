@@ -71,8 +71,11 @@ export default function Header() {
                 <Link to="/student-enrollments" className={`block px-4 py-2 text-sm hover:bg-blue-100 first:rounded-t-md ${isActive('/student-enrollments')}`}>
                   Inscripciones
                 </Link>
-                <Link to="/professor-subjects" className={`block px-4 py-2 text-sm hover:bg-blue-100 last:rounded-b-md ${isActive('/professor-subjects')}`}>
+                <Link to="/professor-subjects" className={`block px-4 py-2 text-sm hover:bg-blue-100 ${isActive('/professor-subjects')}`}>
                   Profesor-Materia
+                </Link>
+                <Link to="/module-subjects" className={`block px-4 py-2 text-sm hover:bg-blue-100 last:rounded-b-md ${isActive('/module-subjects')}`}>
+                  Módulo-Materia
                 </Link>
               </div>
             </div>
@@ -207,6 +210,9 @@ export default function Header() {
                 </Link>
                 <Link to="/professor-subjects" className={`block px-3 py-2 rounded-md text-sm hover:bg-blue-100 ${isActive('/professor-subjects')}`} onClick={() => setShowMenu(false)}>
                   Profesor-Materia
+                </Link>
+                <Link to="/module-subjects" className={`block px-3 py-2 rounded-md text-sm hover:bg-blue-100 ${isActive('/module-subjects')}`} onClick={() => setShowMenu(false)}>
+                  Módulo-Materia
                 </Link>
               </div>
             </details>
