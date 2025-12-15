@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../services/api';
 import type { ShiftSchedule, Shift, CreateShiftScheduleRequest, UpdateShiftScheduleRequest, Cut, Subject, ModuleSubject } from '../types';
 
@@ -13,6 +13,16 @@ export default function ShiftSchedules() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [closingId, setClosingId] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // Mostrar 10 por página
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+
+  const [refreshKey, setRefreshKey] = useState(0);
+  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
+
   const defaultDate = new Date().toISOString().substring(0, 10);
   const [formData, setFormData] = useState<CreateShiftScheduleRequest>({
     shiftId: '',
@@ -24,26 +34,32 @@ export default function ShiftSchedules() {
     evaluationSendMinutesBefore: 10,
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
+
       const [schedulesRes, shiftsRes, cutsRes, subjectsRes, moduleSubjectsRes] = await Promise.all([
-        apiClient.getShiftSchedules(),
+        apiClient.getShiftSchedules(currentPage, itemsPerPage), // Usar paginación
         apiClient.getShifts(),
         apiClient.getCuts(),
         apiClient.getSubjects(),
-        apiClient.getModuleSubjects(),
+        apiClient.getModuleSubjects(1, 1000),
       ]);
-      setSchedules(schedulesRes.items);
-      setShifts(shiftsRes.items);
-      setCuts(cutsRes.items);
-      setSubjects(subjectsRes.items);
-      setModuleSubjects(moduleSubjectsRes.items);
+      setSchedules(schedulesRes.items || []);
+      setShifts(shiftsRes.items || []);
+      setCuts(cutsRes.items || []);
+      setSubjects(subjectsRes.items || []);
+      setModuleSubjects(moduleSubjectsRes.items || []);
+
+      // Actualizar la información de paginación
+      if (schedulesRes.totalCount !== undefined) {
+        setTotalItems(schedulesRes.totalCount);
+        setTotalPages(Math.ceil(schedulesRes.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
 
       // Debug information to console
       console.log(`Loaded ${schedulesRes.items.length} schedules, ${shiftsRes.items.length} shifts, ${cutsRes.items.length} cuts, ${subjectsRes.items.length} subjects, ${moduleSubjectsRes.items.length} module subjects`);
@@ -54,7 +70,11 @@ export default function ShiftSchedules() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, refreshKey]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +111,7 @@ export default function ShiftSchedules() {
         classEndTime: '10:00:00',
         evaluationSendMinutesBefore: 10,
       });
-      await loadData();
+      triggerRefresh(); // Refresh data with current filters and pagination
     } catch (err: any) {
       setError(err.message || 'Error al guardar horario');
     }
@@ -130,7 +150,7 @@ export default function ShiftSchedules() {
       setError(null);
       setClosingId(scheduleId);
       await apiClient.closeShiftSchedule(scheduleId);
-      await loadData();
+      triggerRefresh(); // Refresh data with current filters and pagination
     } catch (err: any) {
       setError(err.message || 'Error al cerrar el horario');
     } finally {
@@ -144,7 +164,17 @@ export default function ShiftSchedules() {
 
   return (
     <div className="max-w-6xl mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-6 text-gray-800">Gestión de Horarios por Jornada</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-gray-800">Gestión de Horarios por Jornada</h1>
+        <button
+          onClick={() => setShowForm(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+        >
+          Crear Nuevo Horario
+        </button>
+      </div>
+
+      {/* Remove filters section since shift schedules API doesn't support search filtering */}
 
       {error && (
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
@@ -152,12 +182,9 @@ export default function ShiftSchedules() {
         </div>
       )}
 
-      <button
-        onClick={() => setShowForm(true)}
-        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mb-6"
-      >
-        Crear Nuevo Horario
-      </button>
+      {loading && (
+        <div className="mb-4 text-sm text-gray-500">Actualizando horarios...</div>
+      )}
 
       {showForm && (
         <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -387,7 +414,36 @@ export default function ShiftSchedules() {
             ))}
           </tbody>
         </table>
-        
+
+        </div>
+      </div>
+
+      {/* Paginación */}
+      <div className="mt-6 flex items-center justify-between">
+        <div className="text-sm text-gray-700">
+          Mostrando <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+          <span className="font-medium">{totalItems}</span> resultados
+        </div>
+        <div className="flex space-x-2">
+          <button
+            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+            disabled={currentPage === 1}
+            className={`px-4 py-2 rounded-md ${currentPage === 1 ? 'bg-gray-200 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}
+          >
+            Anterior
+          </button>
+
+          <span className="px-4 py-2 text-gray-700">
+            Página {currentPage} de {totalPages}
+          </span>
+
+          <button
+            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+            disabled={currentPage === totalPages || totalPages === 0}
+            className={`px-4 py-2 rounded-md ${currentPage === totalPages || totalPages === 0 ? 'bg-gray-200 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}
+          >
+            Siguiente
+          </button>
         </div>
       </div>
     </div>
