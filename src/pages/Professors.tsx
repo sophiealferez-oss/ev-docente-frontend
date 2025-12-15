@@ -15,9 +15,15 @@ export default function Professors() {
     document: '',
     state: 'active',
   };
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10; // Mostrar 10 por página
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
   const [filters, setFilters] = useState(filterDefaults);
   const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+    // Reiniciar a la primera página cuando se cambia un filtro
+    setCurrentPage(1);
   };
   const debouncedSearch = useDebounce(filters.search, 400);
   const debouncedDocument = useDebounce(filters.document, 400);
@@ -34,20 +40,36 @@ export default function Professors() {
     try {
       setLoading(true);
       setError(null);
+      // Solo incluir parámetros con valores válidos
+      const queryFilters: Record<string, string | number | boolean | undefined> = {};
 
-      const queryFilters = {
-        Search: debouncedSearch || undefined,
-        Document: debouncedDocument || undefined,
-        State: filters.state || 'active',
-      };
+      if (debouncedSearch && debouncedSearch.trim()) {
+        queryFilters.Search = debouncedSearch.trim();
+      }
 
+      if (debouncedDocument && debouncedDocument.trim()) {
+        queryFilters.Document = debouncedDocument.trim();
+      }
+
+      if (filters.state && filters.state !== '') {
+        queryFilters.State = filters.state;
+      }
       const [professorsResponse, shiftsResponse] = await Promise.all([
-        apiClient.getProfessors(1, 1000, queryFilters),
+        apiClient.getProfessors(currentPage, itemsPerPage, queryFilters), // Usar paginación
         apiClient.getShifts(), // Esta función no acepta parámetros
       ]);
 
       setProfessors(professorsResponse.items || []);
       setShifts(shiftsResponse.items || []);
+
+      // Actualizar la información de paginación
+      if (professorsResponse.totalCount !== undefined) {
+        setTotalItems(professorsResponse.totalCount);
+        setTotalPages(Math.ceil(professorsResponse.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
       console.error('Error loading data:', err);
@@ -55,7 +77,7 @@ export default function Professors() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, debouncedDocument, filters.state, refreshKey]);
+  }, [debouncedSearch, debouncedDocument, filters.state, currentPage, refreshKey]);
 
   useEffect(() => {
     fetchData();
@@ -302,6 +324,35 @@ export default function Professors() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Paginación */}
+      <div className="mt-6 flex items-center justify-between">
+        <div className="text-sm text-gray-700">
+          Mostrando <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+          <span className="font-medium">{totalItems}</span> resultados
+        </div>
+        <div className="flex space-x-2">
+          <button
+            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+            disabled={currentPage === 1}
+            className={`px-4 py-2 rounded-md ${currentPage === 1 ? 'bg-gray-200 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}
+          >
+            Anterior
+          </button>
+
+          <span className="px-4 py-2 text-gray-700">
+            Página {currentPage} de {totalPages}
+          </span>
+
+          <button
+            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+            disabled={currentPage === totalPages || totalPages === 0}
+            className={`px-4 py-2 rounded-md ${currentPage === totalPages || totalPages === 0 ? 'bg-gray-200 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}
+          >
+            Siguiente
+          </button>
+        </div>
       </div>
     </div>
   );
