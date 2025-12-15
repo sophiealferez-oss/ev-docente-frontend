@@ -214,7 +214,7 @@ export interface StudentEnrollment {
   programId: string;
   periodId: string;
   moduleId: string;
-  subjectId: string;
+  moduleSubjectId: string;
   isDeleted: boolean;
 }
 
@@ -289,13 +289,13 @@ export interface UpdateSubjectRequest {
 }
 
 export interface CreateCutRequest {
-  subjectId: string;
+  moduleSubjectId: string;
   cutNumber: number;
 }
 
 export interface UpdateCutRequest {
   id: string;
-  subjectId: string;
+  moduleSubjectId: string;
   cutNumber: number;
 }
 
@@ -330,7 +330,7 @@ export interface CreateStudentEnrollmentRequest {
   programId: string;
   periodId: string;
   moduleId: string;
-  subjectId: string;
+  moduleSubjectId: string;
 }
 
 export interface UpdateStudentEnrollmentRequest {
@@ -338,7 +338,7 @@ export interface UpdateStudentEnrollmentRequest {
   programId: string;
   periodId: string;
   moduleId: string;
-  subjectId: string;
+  moduleSubjectId: string;
 }
 
 export interface CreateProfessorSubjectRequest {
@@ -358,9 +358,23 @@ export interface UpdateStudentRequest {
 export interface ModuleSubject {
   id: string;
   subjectId: string;
+  subjectName?: string;
   moduleId: string;
   subjectNumber: number;
   isDeleted: boolean;
+}
+
+export interface CreateModuleSubjectRequest {
+  subjectId: string;
+  moduleId: string;
+  subjectNumber: number;
+}
+
+export interface UpdateModuleSubjectRequest {
+  id: string;
+  subjectId: string;
+  moduleId: string;
+  subjectNumber: number;
 }
 
 // Summary types

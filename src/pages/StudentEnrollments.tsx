@@ -1,14 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../services/api';
-import type { StudentEnrollment, Student, Program, Period, Module, Subject, CreateStudentEnrollmentRequest } from '../types';
+import type { StudentEnrollment, Student, Program, Period, Module, Subject, ModuleSubject, CreateStudentEnrollmentRequest } from '../types';
 
 export default function StudentEnrollments() {
-  const [enrollments, setEnrollments] = useState<Array<Omit<StudentEnrollment, 'subjectId'> & { subjectId?: string }>>([]);
+  const navigate = useNavigate();
+  const [enrollments, setEnrollments] = useState<StudentEnrollment[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
   const [modules, setModules] = useState<Module[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -18,7 +21,7 @@ export default function StudentEnrollments() {
     programId: '',
     periodId: '',
     moduleId: '',
-    subjectId: '',
+    moduleSubjectId: '',
     state: 'active',
   };
   const [filters, setFilters] = useState(filterDefaults);
@@ -41,7 +44,7 @@ export default function StudentEnrollments() {
     programId: '',
     periodId: '',
     moduleId: '',
-    subjectId: '',
+    moduleSubjectId: '',
   });
 
   const fetchData = useCallback(async () => {
@@ -53,16 +56,17 @@ export default function StudentEnrollments() {
         ProgramId: filters.programId || undefined,
         PeriodId: filters.periodId || undefined,
         ModuleId: filters.moduleId || undefined,
-        SubjectId: filters.subjectId || undefined,
+        ModuleSubjectId: filters.moduleSubjectId || undefined,
         State: filters.state || undefined, // Pasar el estado tal cual está en los filtros
       };
-      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, subjectsRes] = await Promise.all([
+      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, subjectsRes, moduleSubjectsRes] = await Promise.all([
         apiClient.getStudentEnrollments(currentPage, itemsPerPage, queryFilters),
         apiClient.getStudents(1, 1000, { state: 'all' }), // Incluir estudiantes eliminados
         apiClient.getPrograms(),
         apiClient.getPeriods(),
         apiClient.getModules(),
         apiClient.getSubjects(),
+        apiClient.getModuleSubjects(),
       ]);
 
       // Procesar los resultados según el estado de filtro
@@ -88,6 +92,7 @@ export default function StudentEnrollments() {
       setPeriods(periodsRes.items || []);
       setModules(modulesRes.items || []);
       setSubjects(subjectsRes.items || []);
+      setModuleSubjects(moduleSubjectsRes.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
       console.error('Error loading data:', err);
@@ -95,7 +100,7 @@ export default function StudentEnrollments() {
     } finally {
       setLoading(false);
     }
-  }, [filters.studentId, filters.programId, filters.periodId, filters.moduleId, filters.subjectId, filters.state, currentPage, refreshKey]);
+  }, [filters.studentId, filters.programId, filters.periodId, filters.moduleId, filters.moduleSubjectId, filters.state, currentPage, refreshKey]);
 
   useEffect(() => {
     fetchData();
@@ -122,7 +127,7 @@ export default function StudentEnrollments() {
       programId: enrollment.programId,
       periodId: enrollment.periodId,
       moduleId: enrollment.moduleId,
-      subjectId: enrollment.subjectId,
+      moduleSubjectId: enrollment.moduleSubjectId,
     });
     setEditingId(enrollment.id);
     setShowForm(true);
@@ -139,7 +144,7 @@ export default function StudentEnrollments() {
   };
 
   const resetForm = () => {
-    setFormData({ studentId: '', programId: '', periodId: '', moduleId: '', subjectId: '' });
+    setFormData({ studentId: '', programId: '', periodId: '', moduleId: '', moduleSubjectId: '' });
     setEditingId(null);
     setShowForm(false);
   };
@@ -212,6 +217,17 @@ export default function StudentEnrollments() {
     return 'N/A';
   };
 
+  const getModuleSubjectName = (moduleSubjectId: string) => {
+    if (!moduleSubjectId || moduleSubjectId === 'null' || moduleSubjectId === 'undefined') return 'N/A';
+    const moduleSubject = moduleSubjects.find(ms => ms.id === moduleSubjectId);
+    if (moduleSubject) {
+      const moduleName = moduleSubject.subjectName || `Materia ${moduleSubject.subjectNumber}`;
+      const moduleNumber = modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A';
+      return `${moduleName} - Módulo ${moduleNumber}, Materia #${moduleSubject.subjectNumber}`;
+    } else {
+      return 'Materia Módulo no encontrada';
+    }
+  };
 
 
   return (
@@ -310,18 +326,18 @@ export default function StudentEnrollments() {
               </select>
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Materia:</label>
+              <label className="block text-gray-700 text-sm font-bold mb-2">Materia Módulo:</label>
               <select
-                value={filters.subjectId}
-                onChange={(e) => handleFilterChange('subjectId', e.target.value)}
+                value={filters.moduleSubjectId}
+                onChange={(e) => handleFilterChange('moduleSubjectId', e.target.value)}
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
                 <option value="">Todas</option>
-                {subjects
-                  .filter((subject) => !subject.isDeleted)
-                  .map((subject) => (
-                    <option key={subject.id} value={subject.id}>
-                      {subject.name || `Materia ${subject.subjectNumber}`}
+                {moduleSubjects
+                  .filter((moduleSubject) => !moduleSubject.isDeleted)
+                  .map((moduleSubject) => (
+                    <option key={moduleSubject.id} value={moduleSubject.id}>
+                      {moduleSubject.subjectName || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
                     </option>
                   ))}
               </select>
@@ -401,23 +417,55 @@ export default function StudentEnrollments() {
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
                 <option value="">Seleccione un módulo</option>
-                {modules.filter((m) => !m.isDeleted).map((m) => (
-                  <option key={m.id} value={m.id}>Módulo {m.moduleNumber}</option>
-                ))}
+                {modules
+                  .filter(m => !m.isDeleted && m.periodId === formData.periodId)
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>Módulo {m.moduleNumber}</option>
+                  ))}
+                {formData.periodId &&
+                  modules.filter(m => !m.isDeleted && m.periodId === formData.periodId).length === 0 &&
+                  modules.length > 0 && (
+                  <option value="" disabled>
+                    No hay módulos disponibles para este período
+                  </option>
+                )}
               </select>
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Materia:</label>
+              <label className="block text-gray-700 text-sm font-bold mb-2">Materia Módulo:</label>
               <select
-                value={formData.subjectId}
-                onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })}
+                value={formData.moduleSubjectId}
+                onChange={(e) => {
+                  if (e.target.value === 'create-module-subject') {
+                    navigate('/module-subjects');
+                  } else {
+                    setFormData({ ...formData, moduleSubjectId: e.target.value });
+                  }
+                }}
                 required
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
-                <option value="">Seleccione una materia</option>
-                {subjects.filter((s) => !s.isDeleted).map((s) => (
-                  <option key={s.id} value={s.id}>{s.name || `Materia ${s.subjectNumber}`}</option>
-                ))}
+                <option value="">Seleccione una materia módulo</option>
+                {moduleSubjects
+                  .filter(ms => !ms.isDeleted && ms.moduleId === formData.moduleId)
+                  .map((moduleSubject) => (
+                    <option key={moduleSubject.id} value={moduleSubject.id}>
+                      {moduleSubject.subjectName || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
+                    </option>
+                  ))
+                }
+                {formData.moduleId &&
+                  moduleSubjects.filter(ms => !ms.isDeleted && ms.moduleId === formData.moduleId).length === 0 &&
+                  moduleSubjects.length > 0 && (
+                  <>
+                    <option value="" disabled>
+                      No hay materias módulo disponibles para este módulo
+                    </option>
+                    <option value="create-module-subject" className="text-blue-600 font-bold">
+                      → Ir a crear Módulo-Materia
+                    </option>
+                  </>
+                )}
               </select>
             </div>
             <div className="flex space-x-2">
@@ -446,7 +494,7 @@ export default function StudentEnrollments() {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Programa</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Periodo</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Módulo</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Materia</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Materia Módulo</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
             </tr>
           </thead>
@@ -470,7 +518,7 @@ export default function StudentEnrollments() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getProgramName(enrollment.programId)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getPeriodNumber(enrollment.periodId)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getModuleNumber(enrollment.moduleId)}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getSubjectName(enrollment.subjectId, enrollment.moduleId)}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getModuleSubjectName(enrollment.moduleSubjectId)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="flex space-x-2">
                       <button

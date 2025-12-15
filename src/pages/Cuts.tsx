@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../services/api';
-import type { Cut, Subject, ModuleSubject } from '../types';
+import type { Cut, Subject, ModuleSubject, Module } from '../types';
 import { useDebounce } from '../hooks/useDebounce';
 
 interface CreateCutFormData {
-  subjectId: string;
+  moduleSubjectId: string;
   cutNumber: number;
 }
 
@@ -12,6 +12,7 @@ export default function Cuts() {
   const [cuts, setCuts] = useState<Cut[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
+  const [modules, setModules] = useState<Module[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -19,7 +20,7 @@ export default function Cuts() {
   const filterDefaults = {
     search: '',
     state: 'active',
-    subjectId: '',
+    moduleSubjectId: '',
   };
   const [filters, setFilters] = useState(filterDefaults);
   const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
@@ -29,7 +30,7 @@ export default function Cuts() {
   const [refreshKey, setRefreshKey] = useState(0);
   const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
   const [formData, setFormData] = useState<CreateCutFormData>({
-    subjectId: '',
+    moduleSubjectId: '',
     cutNumber: 1,
   });
 
@@ -40,16 +41,18 @@ export default function Cuts() {
       const queryFilters = {
         Search: debouncedSearch || undefined,
         State: filters.state || 'active',
-        SubjectId: filters.subjectId || undefined,
+        ModuleSubjectId: filters.moduleSubjectId || undefined,
       };
-      const [cutsResponse, subjectsResponse, moduleSubjectsResponse] = await Promise.all([
+      const [cutsResponse, subjectsResponse, moduleSubjectsResponse, modulesResponse] = await Promise.all([
         apiClient.getCuts(1, 1000, queryFilters),
         apiClient.getSubjects(),
         apiClient.getModuleSubjects(1, 1000),
+        apiClient.getModules(),
       ]);
       setCuts(cutsResponse.items || []);
       setSubjects(subjectsResponse.items || []);
       setModuleSubjects(moduleSubjectsResponse.items || []);
+      setModules(modulesResponse.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
       console.error('Error loading data:', err);
@@ -57,7 +60,7 @@ export default function Cuts() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filters.state, filters.subjectId, refreshKey]);
+  }, [debouncedSearch, filters.state, filters.moduleSubjectId, refreshKey]);
 
   useEffect(() => {
     fetchData();
@@ -66,37 +69,17 @@ export default function Cuts() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // Buscar el moduleSubjectId correspondiente al subjectId seleccionado
-      const selectedModuleSubject = moduleSubjects.find(ms => ms.subjectId === formData.subjectId);
-
-      if (!selectedModuleSubject) {
-        alert('No se encontró la relación módulo-materia para la materia seleccionada');
-        return;
-      }
-
-      // Crear los datos con moduleSubjectId en lugar de subjectId
-      const cutData = {
-        moduleSubjectId: selectedModuleSubject.id,
-        cutNumber: formData.cutNumber
-      };
-
       if (editingId) {
-        // Para editar, necesitamos encontrar el corte actual para obtener su moduleSubjectId
-        const currentCut = cuts.find(c => c.id === editingId);
-        if (!currentCut) {
-          alert('No se encontró el corte a editar');
-          return;
-        }
         await apiClient.updateCut(editingId, {
           id: editingId,
-          subjectId: formData.subjectId,
-          cutNumber: cutData.cutNumber
+          moduleSubjectId: formData.moduleSubjectId,
+          cutNumber: formData.cutNumber
         });
       } else {
         await apiClient.createCut({
-        subjectId: formData.subjectId,
-        cutNumber: formData.cutNumber
-      });
+          moduleSubjectId: formData.moduleSubjectId,
+          cutNumber: formData.cutNumber
+        });
       }
       resetForm();
       triggerRefresh();
@@ -106,14 +89,10 @@ export default function Cuts() {
   };
 
   const handleEdit = (cut: Cut) => {
-    // Buscar el moduleSubject correspondiente al moduleSubjectId del corte
-    const moduleSubject = moduleSubjects.find(ms => ms.id === cut.moduleSubjectId);
-    if (moduleSubject) {
-      setFormData({ subjectId: moduleSubject.subjectId, cutNumber: cut.cutNumber });
-    } else {
-      // Si no se encuentra el moduleSubject, usar un valor predeterminado
-      setFormData({ subjectId: '', cutNumber: cut.cutNumber });
-    }
+    setFormData({
+      moduleSubjectId: cut.moduleSubjectId,
+      cutNumber: cut.cutNumber
+    });
     setEditingId(cut.id);
     setShowForm(true);
   };
@@ -129,7 +108,7 @@ export default function Cuts() {
   };
 
   const resetForm = () => {
-    setFormData({ subjectId: '', cutNumber: 1 });
+    setFormData({ moduleSubjectId: '', cutNumber: 1 });
     setEditingId(null);
     setShowForm(false);
   };
@@ -156,11 +135,9 @@ export default function Cuts() {
     if (moduleSubject) {
       // Find the subject that corresponds to this moduleSubject
       const subject = subjects.find(s => s.id === moduleSubject.subjectId);
-      if (subject && subject.name && subject.name.trim() !== '') {
-        return subject.name;
-      } else {
-        return `Materia ${moduleSubject.subjectNumber || 'N/A'}`;
-      }
+      const moduleName = subject?.name || `Materia ${moduleSubject.subjectNumber}`;
+      const moduleNumber = modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A';
+      return `${moduleName} - Módulo ${moduleNumber}, Materia #${moduleSubject.subjectNumber}`;
     }
     return 'N/A';
   };
@@ -201,20 +178,23 @@ export default function Cuts() {
               />
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Materia:</label>
+              <label className="block text-gray-700 text-sm font-bold mb-2">Materia Módulo:</label>
               <select
-                value={filters.subjectId}
-                onChange={(e) => handleFilterChange('subjectId', e.target.value)}
+                value={filters.moduleSubjectId}
+                onChange={(e) => handleFilterChange('moduleSubjectId', e.target.value)}
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
                 <option value="">Todas</option>
-                {subjects
-                  .filter((subject) => !subject.isDeleted)
-                  .map((subject) => (
-                    <option key={subject.id} value={subject.id}>
-                      {subject.name || `Materia ${subject.subjectNumber}`}
-                    </option>
-                  ))}
+                {moduleSubjects
+                  .filter((moduleSubject) => !moduleSubject.isDeleted)
+                  .map((moduleSubject) => {
+                    const subject = subjects.find(s => s.id === moduleSubject.subjectId);
+                    return (
+                      <option key={moduleSubject.id} value={moduleSubject.id}>
+                        {subject?.name || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
+                      </option>
+                    );
+                  })}
               </select>
             </div>
             <div>
@@ -242,17 +222,24 @@ export default function Cuts() {
           <h2 className="text-xl font-semibold mb-4">{editingId ? 'Editar Corte' : 'Crear Nuevo Corte'}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Materia:</label>
+              <label className="block text-gray-700 text-sm font-bold mb-2">Materia Módulo:</label>
               <select
-                value={formData.subjectId}
-                onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })}
+                value={formData.moduleSubjectId}
+                onChange={(e) => setFormData({ ...formData, moduleSubjectId: e.target.value })}
                 required
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
-                <option value="">Seleccione una materia</option>
-                {subjects.filter((s) => !s.isDeleted).map((s) => (
-                  <option key={s.id} value={s.id}>{s.name || `Materia ${s.subjectNumber}`}</option>
-                ))}
+                <option value="">Seleccione una materia módulo</option>
+                {moduleSubjects
+                  .filter(ms => !ms.isDeleted)
+                  .map((moduleSubject) => {
+                    const subject = subjects.find(s => s.id === moduleSubject.subjectId);
+                    return (
+                      <option key={moduleSubject.id} value={moduleSubject.id}>
+                        {subject?.name || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
+                      </option>
+                    );
+                  })}
               </select>
             </div>
             <div>
