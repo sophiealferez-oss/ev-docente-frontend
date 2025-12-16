@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../services/api';
-import type { StudentEnrollment, Student, Program, Period, Module, Subject, ModuleSubject, CreateStudentEnrollmentRequest } from '../types';
+import type { StudentEnrollment, Student, Program, Period, Module, ModuleSubject, CreateStudentEnrollmentRequest } from '../types';
 
 export default function StudentEnrollments() {
   const navigate = useNavigate();
@@ -10,7 +10,6 @@ export default function StudentEnrollments() {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
   const [modules, setModules] = useState<Module[]>([]);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,13 +58,12 @@ export default function StudentEnrollments() {
         ModuleSubjectId: filters.moduleSubjectId || undefined,
         State: filters.state || undefined, // Pasar el estado tal cual está en los filtros
       };
-      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, subjectsRes, moduleSubjectsRes] = await Promise.all([
+      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, moduleSubjectsRes] = await Promise.all([
         apiClient.getStudentEnrollments(currentPage, itemsPerPage, queryFilters),
         apiClient.getStudents(1, 1000, { state: 'all' }), // Incluir estudiantes eliminados
         apiClient.getPrograms(),
         apiClient.getPeriods(),
         apiClient.getModules(),
-        apiClient.getSubjects(),
         apiClient.getModuleSubjects(),
       ]);
 
@@ -91,7 +89,6 @@ export default function StudentEnrollments() {
       setPrograms(programsRes.items || []);
       setPeriods(periodsRes.items || []);
       setModules(modulesRes.items || []);
-      setSubjects(subjectsRes.items || []);
       setModuleSubjects(moduleSubjectsRes.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
@@ -198,23 +195,6 @@ export default function StudentEnrollments() {
     if (!id || id === 'null' || id === 'undefined') return 'ID no válido';
     const module = modules.find(m => m.id === id);
     return module ? `Módulo ${module.moduleNumber}` : 'Módulo no encontrado';
-  };
-
-  const getSubjectName = (id?: string, moduleId?: string) => {
-    if (id && id !== 'null' && id !== 'undefined') {
-      // Si el subjectId está definido, usarlo normalmente
-      const subject = subjects.find(s => s.id === id);
-      return subject ? (subject.name || `Materia ${subject.subjectNumber}`) : 'Materia no encontrada';
-    }
-
-    // Si no hay subjectId, intentar buscar materias asociadas al módulo
-    if (moduleId) {
-      const subjectForModule = subjects.find(s => s.moduleId === moduleId);
-      return subjectForModule ? (subjectForModule.name || `Materia ${subjectForModule.subjectNumber}`) : 'Materia no encontrada';
-    }
-
-    // Si ni el subjectId ni el moduleId están disponibles
-    return 'N/A';
   };
 
   const getModuleSubjectName = (moduleSubjectId: string) => {
