@@ -286,7 +286,8 @@ export default function EvaluationSessions() {
                     const program = programs.find(p => p.id === enrollment.programId);
                     const period = periods.find(p => p.id === enrollment.periodId);
                     const module = modules.find(m => m.id === enrollment.moduleId);
-                    const subject = subjects.find(s => s.id === enrollment.subjectId);
+                    const moduleSubject = moduleSubjects.find(ms => ms.id === enrollment.moduleSubjectId);
+                    const subject = subjects.find(s => s.id === moduleSubject?.subjectId);
                     const studentName = student ? `${student.document || 'N/A'} - ${student.fullName || 'Sin nombre'}` : 'Estudiante no encontrado';
                     const context = `${program?.name || 'N/A'} - Periodo ${period?.periodNumber || 'N/A'} - Módulo ${module?.moduleNumber || 'N/A'}${subject ? ` - ${subject.name || `Materia ${subject.subjectNumber}`}` : ''}`;
                     return (

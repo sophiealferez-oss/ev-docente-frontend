@@ -402,7 +402,21 @@ export default function ModuleSubjects() {
         )}
       </div>
 
+      {/* Button to toggle form visibility */}
+      {!showForm && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+          >
+            Agregar Nueva Relación
+          </button>
+        </div>
+      )}
+
       {/* Form below table */}
+      {showForm && (
       <div className="bg-white p-6 rounded-lg shadow border">
         <h2 className="text-xl font-semibold text-gray-800 mb-4">
           {editingId ? 'Editar Relación Módulo-Asignatura' : 'Nueva Relación Módulo-Asignatura'}
@@ -506,6 +520,7 @@ export default function ModuleSubjects() {
           </div>
         </form>
       </div>
+      )}
     </div>
   );
 }
