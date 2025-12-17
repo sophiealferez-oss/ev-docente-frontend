@@ -7,12 +7,13 @@ export default function ProfessorSubjects() {
   const [professors, setProfessors] = useState<Professor[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
+  const [modules, setModules] = useState<Module[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<CreateProfessorSubjectRequest>({
     professorId: '',
-    subjectId: '',
+    moduleSubjectId: '',
   });
   const filterDefaults = {
     professorId: '',
@@ -44,11 +45,12 @@ export default function ProfessorSubjects() {
         State: filters.state || 'active',
       };
 
-      const [profSubjectsRes, professorsRes, subjectsRes, moduleSubjectsRes] = await Promise.all([
+      const [profSubjectsRes, professorsRes, subjectsRes, moduleSubjectsRes, modulesRes] = await Promise.all([
         apiClient.getProfessorSubjects(1, 1000, queryFilters), // Obtener todos sin paginación para búsqueda
         apiClient.getProfessors(1, 1000, { state: 'all' }), // Incluir profesores eliminados
         apiClient.getSubjects(1, 1000, { state: 'all' }), // Incluir materias eliminadas
         apiClient.getModuleSubjects(1, 1000, { state: 'all' }), // Obtener módulo-materias
+        apiClient.getModules(1, 1000, { state: 'all' }), // Obtener módulos
       ]);
 
       // Si hay texto de búsqueda, filtrar del lado del cliente
@@ -78,6 +80,7 @@ export default function ProfessorSubjects() {
       setProfessors(professorsRes.items || []);
       setSubjects(subjectsRes.items || []);
       setModuleSubjects(moduleSubjectsRes.items || []);
+      setModules(modulesRes.items || []);
 
       // Actualizar la información de paginación basada en los resultados filtrados
       setTotalItems(filteredProfessorSubjects.length);
@@ -98,7 +101,10 @@ export default function ProfessorSubjects() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiClient.createProfessorSubject(formData);
+      await apiClient.createProfessorSubject({
+        professorId: formData.professorId,
+        moduleSubjectId: formData.moduleSubjectId,
+      });
       resetForm();
       triggerRefresh();
     } catch (err) {
@@ -117,7 +123,7 @@ export default function ProfessorSubjects() {
   };
 
   const resetForm = () => {
-    setFormData({ professorId: '', subjectId: '' });
+    setFormData({ professorId: '', moduleSubjectId: '' });
     setShowForm(false);
   };
 
@@ -290,17 +296,24 @@ export default function ProfessorSubjects() {
               </select>
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Materia:</label>
+              <label className="block text-gray-700 text-sm font-bold mb-2">Módulo-Materia:</label>
               <select
-                value={formData.subjectId}
-                onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })}
+                value={formData.moduleSubjectId}
+                onChange={(e) => setFormData({ ...formData, moduleSubjectId: e.target.value })}
                 required
                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               >
-                <option value="">Seleccione una materia</option>
-                {subjects.filter((s) => !s.isDeleted).map((s) => (
-                  <option key={s.id} value={s.id}>{s.name || `Materia ${s.subjectNumber}`}</option>
-                ))}
+                <option value="">Seleccione una materia módulo</option>
+                {moduleSubjects
+                  .filter(ms => !ms.isDeleted)
+                  .map((moduleSubject) => {
+                    const subject = subjects.find(s => s.id === moduleSubject.subjectId);
+                    return (
+                      <option key={moduleSubject.id} value={moduleSubject.id}>
+                        {subject?.name || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
+                      </option>
+                    );
+                  })}
               </select>
             </div>
             <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Crear Asignación</button>

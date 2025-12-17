@@ -789,7 +789,7 @@ class ApiClient {
   async createProfessorSubject(data: import('../types').CreateProfessorSubjectRequest): Promise<string> {
     const backendData = {
       ProfessorId: data.professorId,
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
     };
     return this.request<string>('/ProfessorSubjects', {
       method: 'POST',

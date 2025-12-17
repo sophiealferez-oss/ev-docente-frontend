@@ -343,7 +343,7 @@ export interface UpdateStudentEnrollmentRequest {
 
 export interface CreateProfessorSubjectRequest {
   professorId: string;
-  subjectId: string;
+  moduleSubjectId: string;
 }
 
 export interface UpdateStudentRequest {
