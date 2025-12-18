@@ -21,6 +21,8 @@ import EvaluationResults from '../pages/EvaluationResults';
 import CutSummaries from '../pages/CutSummaries';
 import SubjectSummaries from '../pages/SubjectSummaries';
 import GenerateSubjectSummary from '../pages/GenerateSubjectSummary';
+import StudentShifts from '../pages/StudentShifts';
+import NotFound from '../pages/NotFound';
 
 export default function AppRoutes() {
   return (
@@ -35,6 +37,7 @@ export default function AppRoutes() {
       <Route path="/subjects" element={<Subjects />} />
       <Route path="/cuts" element={<Cuts />} />
       <Route path="/shifts" element={<Shifts />} />
+      <Route path="/student-shifts" element={<StudentShifts />} />
       <Route path="/student-enrollments" element={<StudentEnrollments />} />
       <Route path="/professor-subjects" element={<ProfessorSubjects />} />
       <Route path="/module-subjects" element={<ModuleSubjects />} />
@@ -47,6 +50,7 @@ export default function AppRoutes() {
       <Route path="/subject-summaries" element={<SubjectSummaries />} />
       <Route path="/generate-subject-summary" element={<GenerateSubjectSummary />} />
       <Route path="/evaluation/:sessionId" element={<Evaluation />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

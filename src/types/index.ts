@@ -420,3 +420,21 @@ export interface SubjectSummary {
   cutSummary2?: CutSummary;
   cutSummary3?: CutSummary;
 }
+
+// Student Shift type
+export interface StudentShift {
+  id: string;
+  studentId: string;
+  shiftId: string;
+}
+
+export interface CreateStudentShiftRequest {
+  studentId: string;
+  shiftId: string;
+}
+
+export interface UpdateStudentShiftRequest {
+  id: string;
+  studentId: string;
+  shiftId: string;
+}
