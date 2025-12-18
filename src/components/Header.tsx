@@ -93,6 +93,9 @@ export default function Header() {
                 <Link to="/shifts" className={`block px-4 py-2 text-sm hover:bg-blue-100 ${isActive('/shifts')}`}>
                   Jornadas
                 </Link>
+                <Link to="/student-shifts" className={`block px-4 py-2 text-sm hover:bg-blue-100 ${isActive('/student-shifts')}`}>
+                  Estudiantes-Jornadas
+                </Link>
                 <Link to="/shift-schedules" className={`block px-4 py-2 text-sm hover:bg-blue-100 last:rounded-b-md ${isActive('/shift-schedules')}`}>
                   Horarios
                 </Link>
@@ -227,6 +230,9 @@ export default function Header() {
                 </Link>
                 <Link to="/shifts" className={`block px-3 py-2 rounded-md text-sm hover:bg-blue-100 ${isActive('/shifts')}`} onClick={() => setShowMenu(false)}>
                   Jornadas
+                </Link>
+                <Link to="/student-shifts" className={`block px-3 py-2 rounded-md text-sm hover:bg-blue-100 ${isActive('/student-shifts')}`} onClick={() => setShowMenu(false)}>
+                  Estudiantes-Jornadas
                 </Link>
                 <Link to="/shift-schedules" className={`block px-3 py-2 rounded-md text-sm hover:bg-blue-100 ${isActive('/shift-schedules')}`} onClick={() => setShowMenu(false)}>
                   Horarios
