@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api';
-import type { StudentEnrollment, Student, Program, Period, Module, ModuleSubject, CreateStudentEnrollmentRequest } from '../../types';
+import type { StudentEnrollment, Student, Program, Period, Module, ModuleSubject, CreateStudentEnrollmentRequest, Shift, StudentShift } from '../../types';
 
 export default function StudentEnrollments() {
   const navigate = useNavigate();
@@ -11,6 +11,8 @@ export default function StudentEnrollments() {
   const [periods, setPeriods] = useState<Period[]>([]);
   const [modules, setModules] = useState<Module[]>([]);
   const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [studentShifts, setStudentShifts] = useState<StudentShift[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -45,6 +47,9 @@ export default function StudentEnrollments() {
     moduleSubjectId: '',
   });
 
+  const [selectedStudentShiftId, setSelectedStudentShiftId] = useState<string>('');
+
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -57,13 +62,15 @@ export default function StudentEnrollments() {
         ModuleSubjectId: filters.moduleSubjectId || undefined,
         State: filters.state || undefined,
       };
-      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, moduleSubjectsRes] = await Promise.all([
+      const [enrollmentsRes, studentsRes, programsRes, periodsRes, modulesRes, moduleSubjectsRes, shiftsRes, studentShiftsRes] = await Promise.all([
         apiClient.getStudentEnrollments(currentPage, itemsPerPage, queryFilters),
         apiClient.getStudents(1, 1000, { state: 'all' }),
         apiClient.getPrograms(),
         apiClient.getPeriods(),
         apiClient.getModules(),
         apiClient.getModuleSubjects(),
+        apiClient.getShifts(),
+        apiClient.getStudentShifts(),
       ]);
 
       let processedEnrollments = enrollmentsRes.items || [];
@@ -83,6 +90,8 @@ export default function StudentEnrollments() {
       setPeriods(periodsRes.items || []);
       setModules(modulesRes.items || []);
       setModuleSubjects(moduleSubjectsRes.items || []);
+      setShifts(shiftsRes.items || []);
+      setStudentShifts(studentShiftsRes.items || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
       console.error('Error loading data:', err);
@@ -100,11 +109,33 @@ export default function StudentEnrollments() {
     e.preventDefault();
     try {
       if (editingId) {
+        // Para actualizaciones, usamos el método estándar
         await apiClient.updateStudentEnrollment(editingId, formData);
       } else {
-        await apiClient.createStudentEnrollment(formData);
+        // Para creaciones, necesitamos manejar la posibilidad de enviar también el studentShiftId
+        // Solo enviamos studentShiftId si el ID seleccionado es válido (existe y no está eliminado)
+        const validStudentShift = studentShifts.find(ss =>
+          ss.id === selectedStudentShiftId &&
+          ss.studentId === formData.studentId
+        );
+
+        // Creamos el objeto de inscripción con los campos estándar
+        const enrollmentData = {
+          studentId: formData.studentId,
+          programId: formData.programId,
+          periodId: formData.periodId,
+          moduleId: formData.moduleId,
+          moduleSubjectId: formData.moduleSubjectId,
+          // Agregamos el studentShiftId si se ha seleccionado una relación válida
+          ...(validStudentShift && { studentShiftId: selectedStudentShiftId })
+        };
+
+        // Enviamos la inscripción al backend
+        await apiClient.createStudentEnrollment(enrollmentData);
       }
       resetForm();
+      // Limpiar también la selección de estudiante-turno
+      setSelectedStudentShiftId('');
       triggerRefresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Error al guardar inscripción');
@@ -135,6 +166,7 @@ export default function StudentEnrollments() {
 
   const resetForm = () => {
     setFormData({ studentId: '', programId: '', periodId: '', moduleId: '', moduleSubjectId: '' });
+    setSelectedStudentShiftId('');
     setEditingId(null);
     setShowForm(false);
   };
@@ -181,6 +213,25 @@ export default function StudentEnrollments() {
     } else {
       return 'Materia Módulo no encontrada';
     }
+  };
+
+  const getStudentShiftName = (studentId: string) => {
+    if (!studentId || studentId === 'null' || studentId === 'undefined') return 'N/A';
+    // First try to get shift from the student's shiftId property
+    const student = students.find(s => s.id === studentId);
+    if (student && student.shiftId) {
+      const shift = shifts.find(shift => shift.id === student.shiftId);
+      return shift ? shift.name : 'Turno no encontrado';
+    }
+
+    // If not found in student object, try to find in studentShifts relationship
+    const studentShift = studentShifts.find(ss => ss.studentId === studentId);
+    if (studentShift) {
+      const shift = shifts.find(shift => shift.id === studentShift.shiftId);
+      return shift ? shift.name : 'Turno no encontrado';
+    }
+
+    return 'Sin turno';
   };
 
   if (loading && enrollments.length === 0) {
@@ -381,6 +432,29 @@ export default function StudentEnrollments() {
                 </select>
               </div>
               <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estudiante Jornada:</label>
+                <select
+                  value={selectedStudentShiftId}
+                  onChange={(e) => {
+                    setSelectedStudentShiftId(e.target.value);
+                  }}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="">Sin jornada asignada</option>
+                  {studentShifts
+                    .filter(ss => ss.studentId === formData.studentId && !shifts.find(shift => shift.id === ss.shiftId)?.isDeleted)
+                    .map((ss) => {
+                      const shift = shifts.find(shift => shift.id === ss.shiftId);
+                      const student = students.find(s => s.id === ss.studentId);
+                      return (
+                        <option key={ss.id} value={ss.id}>
+                          {student?.fullName || student?.document} - {shift?.name}
+                        </option>
+                      );
+                    })}
+                </select>
+              </div>
+              <div>
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Programa:</label>
                 <select
                   value={formData.programId}
@@ -494,6 +568,7 @@ export default function StudentEnrollments() {
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Estudiante</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Turno</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Programa</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Periodo</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Módulo</th>
@@ -504,13 +579,13 @@ export default function StudentEnrollments() {
             <tbody>
               {loading && enrollments.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-500">
                     Cargando inscripciones...
                   </td>
                 </tr>
               ) : enrollments.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-500">
                     No hay inscripciones registradas
                   </td>
                 </tr>
@@ -518,6 +593,7 @@ export default function StudentEnrollments() {
                 enrollments.map((enrollment) => (
                   <tr key={enrollment.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
                     <td className="px-6 py-4 text-sm text-white">{getStudentName(enrollment.studentId)}</td>
+                    <td className="px-6 py-4 text-sm text-white">{getStudentShiftName(enrollment.studentId)}</td>
                     <td className="px-6 py-4 text-sm text-white">{getProgramName(enrollment.programId)}</td>
                     <td className="px-6 py-4 text-sm text-white">{getPeriodNumber(enrollment.periodId)}</td>
                     <td className="px-6 py-4 text-sm text-white">{getModuleNumber(enrollment.moduleId)}</td>

@@ -331,6 +331,7 @@ export interface CreateStudentEnrollmentRequest {
   periodId: string;
   moduleId: string;
   moduleSubjectId: string;
+  studentShiftId?: string | null;
 }
 
 export interface UpdateStudentEnrollmentRequest {
@@ -339,6 +340,7 @@ export interface UpdateStudentEnrollmentRequest {
   periodId: string;
   moduleId: string;
   moduleSubjectId: string;
+  studentShiftId?: string | null;
 }
 
 export interface CreateProfessorSubjectRequest {

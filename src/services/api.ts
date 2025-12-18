@@ -748,6 +748,7 @@ class ApiClient {
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
       ModuleSubjectId: data.moduleSubjectId,
+      StudentShiftId: (data as any).studentShiftId || null,
     };
     return this.request<string>('/StudentEnrollments', {
       method: 'POST',
@@ -762,6 +763,7 @@ class ApiClient {
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
       ModuleSubjectId: data.moduleSubjectId,
+      StudentShiftId: (data as any).studentShiftId || null,
     };
     return this.request<void>(`/StudentEnrollments/${id}`, {
       method: 'PUT',
