@@ -1,0 +1,403 @@
+import { useState, useEffect, useCallback } from 'react';
+import { apiClient } from '../../services/api';
+import type { Subject, Module, CreateSubjectRequest } from '../../types';
+import { useDebounce } from '../../hooks/useDebounce';
+
+export default function Subjects() {
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [modules, setModules] = useState<Module[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const filterDefaults = {
+    search: '',
+    state: 'active',
+    moduleId: '',
+  };
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+  const [filters, setFilters] = useState(filterDefaults);
+  const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  };
+  const debouncedSearch = useDebounce(filters.search, 400);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
+  const [formData, setFormData] = useState<CreateSubjectRequest>({
+    moduleId: '',
+    subjectNumber: 1,
+    name: '',
+  });
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const queryFilters: Record<string, string | number | boolean | undefined> = {};
+
+      if (debouncedSearch && debouncedSearch.trim()) {
+        queryFilters.Search = debouncedSearch.trim();
+      }
+
+      if (filters.state && filters.state !== '') {
+        queryFilters.State = filters.state;
+      }
+
+      if (filters.moduleId && filters.moduleId !== '') {
+        queryFilters.ModuleId = filters.moduleId;
+      }
+      const [subjectsResponse, modulesResponse] = await Promise.all([
+        apiClient.getSubjects(currentPage, itemsPerPage, queryFilters),
+        apiClient.getModules(),
+      ]);
+      setSubjects(subjectsResponse.items || []);
+      setModules(modulesResponse.items || []);
+
+      if (subjectsResponse.totalCount !== undefined) {
+        setTotalItems(subjectsResponse.totalCount);
+        setTotalPages(Math.ceil(subjectsResponse.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
+      console.error('Error loading data:', err);
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, filters.state, filters.moduleId, currentPage, refreshKey]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await apiClient.updateSubject(editingId, { id: editingId, ...formData });
+      } else {
+        await apiClient.createSubject(formData);
+      }
+      resetForm();
+      triggerRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al guardar materia');
+    }
+  };
+
+  const handleEdit = (subject: Subject) => {
+    setFormData({ moduleId: subject.moduleId, subjectNumber: subject.subjectNumber, name: subject.name || '' });
+    setEditingId(subject.id);
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('¿Está seguro de eliminar esta materia?')) return;
+    try {
+      await apiClient.deleteSubject(id);
+      triggerRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al eliminar materia');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({ moduleId: '', subjectNumber: 1, name: '' });
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const getModuleInfo = (moduleId: string) => {
+    const module = modules.find(m => m.id === moduleId);
+    return module ? `Módulo ${module.moduleNumber}` : 'N/A';
+  };
+
+  if (loading && subjects.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando materias...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+      {/* Hero Section */}
+      <div className="relative mb-12 overflow-hidden rounded-2xl">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1920&q=80')`,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+
+        <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+            Configuración Académica
+          </p>
+          <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
+            GESTIÓN DE MATERIAS
+          </h1>
+          <p className="text-gray-400 text-sm max-w-2xl">
+            Administra las materias asociadas a cada módulo del programa
+          </p>
+
+          {!showForm && (
+            <button
+              onClick={() => setShowForm(true)}
+              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>+</span> Nueva Materia
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto">
+        {/* Error */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-900/20 border border-red-800 text-red-400 rounded-lg">
+            <h3 className="font-medium mb-1">Error al cargar datos</h3>
+            <p className="text-sm">{error}</p>
+            <button
+              onClick={fetchData}
+              className="mt-3 bg-red-800 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {/* Filtros */}
+        <div className="mb-8">
+          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-medium text-white">Filtros</h2>
+              <button
+                type="button"
+                onClick={() => setFilters({ ...filterDefaults })}
+                className="text-sm text-[#ff5722] hover:text-[#ff5722]/80 transition-colors cursor-pointer"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <input
+                  type="text"
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange('search', e.target.value)}
+                  placeholder="Nombre o número"
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
+                <select
+                  value={filters.moduleId}
+                  onChange={(e) => handleFilterChange('moduleId', e.target.value)}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="">Todos</option>
+                  {modules
+                    .filter((module) => !module.isDeleted)
+                    .map((module) => (
+                      <option key={module.id} value={module.id}>
+                        Módulo {module.moduleNumber}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <select
+                  value={filters.state}
+                  onChange={(e) => handleFilterChange('state', e.target.value)}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="active">Activos</option>
+                  <option value="deleted">Eliminados</option>
+                  <option value="all">Todos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {loading && (
+          <div className="mb-4 text-sm text-gray-500">Actualizando materias...</div>
+        )}
+
+        {/* Formulario */}
+        {showForm && (
+          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
+            <h2 className="text-xl font-medium text-white mb-6">
+              {editingId ? 'Editar Materia' : 'Nueva Materia'}
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
+                <select
+                  value={formData.moduleId}
+                  onChange={(e) => setFormData({ ...formData, moduleId: e.target.value })}
+                  required
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="">Seleccione un módulo</option>
+                  {modules.filter((m) => !m.isDeleted).map((m) => (
+                    <option key={m.id} value={m.id}>Módulo {m.moduleNumber}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Nombre de la Materia:</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Número de Materia:</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={formData.subjectNumber}
+                  onChange={(e) => setFormData({ ...formData, subjectNumber: parseInt(e.target.value) || 1 })}
+                  required
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSubmit(e);
+                  }}
+                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                >
+                  {editingId ? 'Actualizar' : 'Crear'} Materia
+                </button>
+                <button
+                  onClick={resetForm}
+                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tabla */}
+        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+          <table className="min-w-full">
+            <thead>
+              <tr className="border-b border-gray-800">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Módulo</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Número</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && subjects.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                    Cargando materias...
+                  </td>
+                </tr>
+              ) : subjects.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                    No hay materias registradas
+                  </td>
+                </tr>
+              ) : (
+                subjects.map((subject) => (
+                  <tr key={subject.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
+                    <td className="px-6 py-4 text-sm text-white">{getModuleInfo(subject.moduleId)}</td>
+                    <td className="px-6 py-4 text-sm text-white">{subject.name || 'Sin nombre'}</td>
+                    <td className="px-6 py-4 text-sm text-white">{subject.subjectNumber}</td>
+                    <td className="px-6 py-4 text-sm">
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() => handleEdit(subject)}
+                          className="text-blue-500 hover:text-blue-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                          </svg>
+                          Editar
+                        </button>
+                        <button
+                          onClick={() => handleDelete(subject.id)}
+                          className="text-red-500 hover:text-red-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Paginación */}
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-sm text-gray-400">
+            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-white">{totalItems}</span> resultados
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                currentPage === 1
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+              }`}
+            >
+              Anterior
+            </button>
+
+            <span className="px-4 py-2 text-gray-400">
+              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages || totalPages === 0}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                currentPage === totalPages || totalPages === 0
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+              }`}
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
