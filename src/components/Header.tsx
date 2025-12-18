@@ -135,6 +135,9 @@ export default function Header() {
                 <Link to="/reports" className={`block px-4 py-2 text-xs hover:bg-[#1a1a1a] first:rounded-t-md transition-colors ${isActive('/reports')}`}>
                   Reportes Generales
                 </Link>
+                <Link to="/individual-student-report" className={`block px-4 py-2 text-xs hover:bg-[#1a1a1a] transition-colors ${isActive('/individual-student-report')}`}>
+                  Evaluación Individual
+                </Link>
                 <Link to="/cut-summaries" className={`block px-4 py-2 text-xs hover:bg-[#1a1a1a] transition-colors ${isActive('/cut-summaries')}`}>
                   Resúmenes de Corte
                 </Link>
@@ -290,6 +293,9 @@ export default function Header() {
               <h3 className="px-6 py-2 text-xs font-medium text-gray-500 tracking-widest uppercase">Reportes</h3>
               <Link to="/reports" className={`block px-6 py-3 text-sm hover:bg-[#1a1a1a] transition-colors ${isActive('/reports')}`} onClick={() => setShowMenu(false)}>
                 Reportes Generales
+              </Link>
+              <Link to="/individual-student-report" className={`block px-6 py-3 text-sm hover:bg-[#1a1a1a] transition-colors ${isActive('/individual-student-report')}`} onClick={() => setShowMenu(false)}>
+                Evaluación Individual
               </Link>
               <Link to="/cut-summaries" className={`block px-6 py-3 text-sm hover:bg-[#1a1a1a] transition-colors ${isActive('/cut-summaries')}`} onClick={() => setShowMenu(false)}>
                 Resúmenes de Corte

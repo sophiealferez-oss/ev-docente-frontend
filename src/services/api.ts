@@ -240,8 +240,12 @@ class ApiClient {
   async getCuts(
     page: number = 1,
     pageSize: number = 100,
-    filters?: QueryFilters
+    moduleSubjectId?: string
   ): Promise<PaginatedResponse<Cut>> {
+    const filters: QueryFilters = {};
+    if (moduleSubjectId) {
+      filters.moduleSubjectId = moduleSubjectId;
+    }
     const endpoint = this.buildPaginatedEndpoint('/Cuts', { page, pageSize }, filters);
     return this.request<PaginatedResponse<Cut>>(endpoint);
   }
@@ -283,8 +287,17 @@ class ApiClient {
   }
 
   // Custom Questions
-  async getCustomQuestions(): Promise<PaginatedResponse<CustomQuestion>> {
-    return this.request<PaginatedResponse<CustomQuestion>>('/CustomQuestions');
+  async getCustomQuestions(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<CustomQuestion>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/CustomQuestions', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<CustomQuestion>>(endpoint);
   }
 
   // Evaluation Flow
@@ -863,8 +876,17 @@ class ApiClient {
   }
 
   // Base Question Answers - Get answers for evaluation
-  async getBaseQuestionAnswers(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<import('../types').BaseQuestionAnswer>> {
-    return this.request<PaginatedResponse<import('../types').BaseQuestionAnswer>>(`/BaseQuestionAnswers?Page=${page}&PageSize=${pageSize}`);
+  async getBaseQuestionAnswers(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<import('../types').BaseQuestionAnswer>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/BaseQuestionAnswers', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<import('../types').BaseQuestionAnswer>>(endpoint);
   }
 
   async getBaseQuestionAnswer(id: string): Promise<import('../types').BaseQuestionAnswer> {
@@ -872,12 +894,26 @@ class ApiClient {
   }
 
   // Custom Question Answers - Get custom answers for evaluation
-  async getCustomQuestionAnswers(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<import('../types').CustomQuestionAnswer>> {
-    return this.request<PaginatedResponse<import('../types').CustomQuestionAnswer>>(`/CustomQuestionAnswers?Page=${page}&PageSize=${pageSize}`);
+  async getCustomQuestionAnswers(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<import('../types').CustomQuestionAnswer>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/CustomQuestionAnswers', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<import('../types').CustomQuestionAnswer>>(endpoint);
   }
 
   async getCustomQuestionAnswer(id: string): Promise<import('../types').CustomQuestionAnswer> {
     return this.request<import('../types').CustomQuestionAnswer>(`/CustomQuestionAnswers/${id}`);
+  }
+
+  // Student by ID
+  async getStudentById(id: string): Promise<Student> {
+    return this.request<Student>(`/Students/${id}`);
   }
 
   // Cut Summaries - Get cut summaries for reports

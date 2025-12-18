@@ -17,6 +17,7 @@ import EvaluationSessions from '../pages/evaluations/EvaluationSessions';
 import Evaluation from '../pages/evaluations/Evaluation';
 import ShiftSchedules from '../pages/settings/ShiftSchedules';
 import Reports from '../pages/reports/Reports';
+import IndividualStudentReport from '../pages/reports/IndividualStudentReport';
 import EvaluationResults from '../pages/evaluations/EvaluationResults';
 import CutSummaries from '../pages/reports/CutSummaries';
 import SubjectSummaries from '../pages/reports/SubjectSummaries';
@@ -45,6 +46,7 @@ export default function AppRoutes() {
       <Route path="/sessions" element={<EvaluationSessions />} />
       <Route path="/shift-schedules" element={<ShiftSchedules />} />
       <Route path="/reports" element={<Reports />} />
+      <Route path="/individual-student-report" element={<IndividualStudentReport />} />
       <Route path="/evaluation-results" element={<EvaluationResults />} />
       <Route path="/cut-summaries" element={<CutSummaries />} />
       <Route path="/subject-summaries" element={<SubjectSummaries />} />
