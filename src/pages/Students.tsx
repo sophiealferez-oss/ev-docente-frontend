@@ -3,6 +3,12 @@ import { apiClient } from '../services/api';
 import type { Student, Shift, CreateStudentRequest } from '../types';
 import { useDebounce } from '../hooks/useDebounce';
 
+interface StudentFormData {
+  document: string;
+  phoneNumber: string;
+  fullName?: string | null;
+}
+
 export default function Students() {
   const [students, setStudents] = useState<Student[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -29,8 +35,7 @@ export default function Students() {
   const debouncedDocument = useDebounce(filters.document, 400);
   const [refreshKey, setRefreshKey] = useState(0);
   const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
-  const [formData, setFormData] = useState<CreateStudentRequest>({
-    shiftId: '',
+  const [formData, setFormData] = useState<StudentFormData>({
     document: '',
     phoneNumber: '',
     fullName: '',
@@ -89,9 +94,13 @@ export default function Students() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiClient.createStudent(formData);
+      // Convert our form data to match the API requirement
+      const studentData = {
+        ...formData,
+        shiftId: '' // Default to empty shiftId, student can be assigned to shift separately
+      };
+      await apiClient.createStudent(studentData);
       setFormData({
-        shiftId: '',
         document: '',
         phoneNumber: '',
         fullName: '',
@@ -144,7 +153,7 @@ export default function Students() {
               Limpiar filtros
             </button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <div>
               <label className="block text-gray-700 text-sm font-bold mb-2">Buscar:</label>
               <input
@@ -177,23 +186,6 @@ export default function Students() {
                 <option value="all">Todos</option>
               </select>
             </div>
-            <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Jornada:</label>
-              <select
-                value={filters.shiftId}
-                onChange={(e) => handleFilterChange('shiftId', e.target.value)}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              >
-                <option value="">Todas</option>
-                {shifts
-                  .filter((shift) => !shift.isDeleted && shift.name)
-                  .map((shift) => (
-                    <option key={shift.id} value={shift.id}>
-                      {shift.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
           </div>
         </div>
       </div>
@@ -206,24 +198,6 @@ export default function Students() {
         <div className="bg-white p-6 rounded-lg shadow-md mb-6">
           <h2 className="text-xl font-semibold mb-4">Crear Nuevo Estudiante</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-gray-700 text-sm font-bold mb-2">Turno (Shift):</label>
-              <select
-                value={formData.shiftId}
-                onChange={(e) => setFormData({ ...formData, shiftId: e.target.value })}
-                required
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              >
-                <option value="">Seleccione un turno</option>
-                {shifts
-                  .filter((shift) => !shift.isDeleted && shift.name)
-                  .map((shift) => (
-                    <option key={shift.id} value={shift.id}>
-                      {shift.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
             <div>
               <label className="block text-gray-700 text-sm font-bold mb-2">Nombre Completo:</label>
               <input
@@ -262,6 +236,9 @@ export default function Students() {
               Crear Estudiante
             </button>
           </form>
+          <div className="mt-4 p-3 bg-blue-50 rounded-md text-sm text-blue-700">
+            <p>Nota: Para asociar una jornada al estudiante, vaya a la sección "Estudiantes-Jornadas" después de crear el estudiante.</p>
+          </div>
         </div>
       )}
 

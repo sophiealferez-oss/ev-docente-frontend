@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../services/api';
-import type { ProfessorSubject, Professor, Subject, CreateProfessorSubjectRequest, ModuleSubject } from '../types';
+import type { ProfessorSubject, Professor, Subject, CreateProfessorSubjectRequest, ModuleSubject, Module } from '../types';
 
 export default function ProfessorSubjects() {
   const [professorSubjects, setProfessorSubjects] = useState<ProfessorSubject[]>([]);

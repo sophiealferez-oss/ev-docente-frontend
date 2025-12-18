@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { apiClient } from '../services/api';
+import type { StudentEnrollment } from '../types';
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -9,6 +10,7 @@ export default function Dashboard() {
     programs: 0,
     subjects: 0,
     sessions: 0,
+    enrollments: 0,
     loading: true,
   });
 
@@ -18,12 +20,13 @@ export default function Dashboard() {
 
   const loadStats = async () => {
     try {
-      const [professors, students, programs, subjects, sessions] = await Promise.all([
+      const [professors, students, programs, subjects, sessions, enrollments] = await Promise.all([
         apiClient.getProfessors(1, 1),
         apiClient.getStudents(1, 1),
         apiClient.getPrograms(1, 1),
         apiClient.getSubjects(1, 1),
         apiClient.getEvaluationSessions(1, 1),
+        apiClient.getStudentEnrollments(1, 1),
       ]);
 
       setStats({
@@ -32,6 +35,7 @@ export default function Dashboard() {
         programs: programs.totalCount,
         subjects: subjects.totalCount,
         sessions: sessions.totalCount,
+        enrollments: enrollments.totalCount,
         loading: false,
       });
     } catch (err) {
@@ -45,7 +49,7 @@ export default function Dashboard() {
       <h1 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-8">Sistema de Evaluación Docente con IA</h1>
 
       {!stats.loading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-8">
           <div className="p-4 bg-blue-50 rounded-lg text-center">
             <div className="text-2xl font-bold text-blue-600">{stats.professors}</div>
             <div className="text-sm text-gray-600">Profesores</div>
@@ -65,6 +69,10 @@ export default function Dashboard() {
           <div className="p-4 bg-red-50 rounded-lg text-center">
             <div className="text-2xl font-bold text-red-600">{stats.sessions}</div>
             <div className="text-sm text-gray-600">Sesiones</div>
+          </div>
+          <div className="p-4 bg-indigo-50 rounded-lg text-center">
+            <div className="text-2xl font-bold text-indigo-600">{stats.enrollments}</div>
+            <div className="text-sm text-gray-600">Inscripciones</div>
           </div>
         </div>
       )}
@@ -87,6 +95,12 @@ export default function Dashboard() {
           <div className="text-3xl mb-3">🎓</div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Programas</h3>
           <p className="text-gray-600">Administrar programas académicos</p>
+        </Link>
+
+        <Link to="/program-types" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">🏷️</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Tipos de Programa</h3>
+          <p className="text-gray-600">Gestionar tipos de programa académico</p>
         </Link>
 
         <Link to="/periods" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
@@ -119,10 +133,22 @@ export default function Dashboard() {
           <p className="text-gray-600">Gestionar jornadas y turnos</p>
         </Link>
 
+        <Link to="/student-shifts" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3"> ↔️ </div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Estudiantes-Jornadas</h3>
+          <p className="text-gray-600">Gestionar relación estudiantes-jornadas</p>
+        </Link>
+
         <Link to="/shift-schedules" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
           <div className="text-3xl mb-3">⏰</div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Horarios</h3>
           <p className="text-gray-600">Configurar horarios por jornada</p>
+        </Link>
+
+        <Link to="/base-questions" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">❓</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Preguntas Base</h3>
+          <p className="text-gray-600">Configurar preguntas de evaluación</p>
         </Link>
       </div>
 
@@ -140,31 +166,49 @@ export default function Dashboard() {
           <p className="text-gray-600">Asignar materias a profesores</p>
         </Link>
 
-        <Link to="/program-types" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
-          <div className="text-3xl mb-3">🏷️</div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-2">Tipos de Programa</h3>
-          <p className="text-gray-600">Gestionar tipos de programa académico</p>
-        </Link>
-
-        <Link to="/base-questions" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
-          <div className="text-3xl mb-3">❓</div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-2">Preguntas Base</h3>
-          <p className="text-gray-600">Configurar preguntas de evaluación</p>
+        <Link to="/module-subjects" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">📚📖</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Módulo-Materia</h3>
+          <p className="text-gray-600">Asociar materias a módulos</p>
         </Link>
       </div>
 
       <h2 className="text-xl font-bold text-gray-800 mt-8 mb-4">Evaluaciones y Reportes</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
         <Link to="/sessions" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
           <div className="text-3xl mb-3">📋</div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Sesiones de Evaluación</h3>
           <p className="text-gray-600">Crear y administrar sesiones de evaluación</p>
         </Link>
 
+        <Link to="/evaluation-results" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">📈</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Resultados Detallados</h3>
+          <p className="text-gray-600">Ver resultados detallados de evaluaciones</p>
+        </Link>
+
         <Link to="/reports" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
           <div className="text-3xl mb-3">📊</div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Reportes y Análisis</h3>
           <p className="text-gray-600">Visualizar estadísticas y gráficas</p>
+        </Link>
+
+        <Link to="/cut-summaries" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">📋</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Resúmenes de Corte</h3>
+          <p className="text-gray-600">Ver resúmenes de cortes generados con IA</p>
+        </Link>
+
+        <Link to="/subject-summaries" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">🎓</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Resúmenes de Asignatura</h3>
+          <p className="text-gray-600">Ver resúmenes consolidados de asignaturas</p>
+        </Link>
+
+        <Link to="/generate-subject-summary" className="bg-white rounded-xl p-6 text-center shadow-md hover:shadow-lg transition-shadow duration-300 border border-gray-200">
+          <div className="text-3xl mb-3">⚡</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Generar Resumen</h3>
+          <p className="text-gray-600">Generar resumen de asignatura manualmente</p>
         </Link>
 
         <div className="bg-white rounded-xl p-6 text-center shadow-md border border-gray-200">

@@ -461,7 +461,7 @@ export default function Evaluation() {
   // Evaluation completed
   if (nextStep?.status === "COMPLETED") {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-6 max-w-4xl mx-auto w-full max-w-md">
+      <div className="bg-white rounded-xl shadow-lg p-6 max-w-md mx-auto w-full">
         <div className="bg-gray-800 text-white rounded-t-lg p-4 flex justify-between items-center">
           <h1 className="text-lg font-semibold">Evaluación del Docente</h1>
           <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-full">Completada</span>
