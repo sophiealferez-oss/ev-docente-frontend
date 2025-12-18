@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../../services/api';
-import type { Subject, Module, CreateSubjectRequest } from '../../types';
+import type { Subject, Module, Program, Period, CreateSubjectRequest } from '../../types';
 import { useDebounce } from '../../hooks/useDebounce';
 
 export default function Subjects() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [modules, setModules] = useState<Module[]>([]);
+  const [programs, setPrograms] = useState<Program[]>([]);
+  const [periods, setPeriods] = useState<Period[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -14,6 +16,8 @@ export default function Subjects() {
     search: '',
     state: 'active',
     moduleId: '',
+    programId: '',
+    periodId: '',
   };
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -21,7 +25,31 @@ export default function Subjects() {
   const [totalItems, setTotalItems] = useState(0);
   const [filters, setFilters] = useState(filterDefaults);
   const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    setFilters((prev) => {
+      const newFilters = { ...prev, [key]: value };
+
+      // When changing program, reset period and module filters
+      if (key === 'programId') {
+        if (value === '') {
+          newFilters.periodId = '';
+          newFilters.moduleId = '';
+        } else {
+          newFilters.periodId = '';
+          newFilters.moduleId = '';
+        }
+      }
+
+      // When changing period, reset module filter
+      if (key === 'periodId') {
+        if (value === '') {
+          newFilters.moduleId = '';
+        } else {
+          newFilters.moduleId = '';
+        }
+      }
+
+      return newFilters;
+    });
     setCurrentPage(1);
   };
   const debouncedSearch = useDebounce(filters.search, 400);
@@ -50,12 +78,17 @@ export default function Subjects() {
       if (filters.moduleId && filters.moduleId !== '') {
         queryFilters.ModuleId = filters.moduleId;
       }
-      const [subjectsResponse, modulesResponse] = await Promise.all([
+
+      const [subjectsResponse, modulesResponse, programsResponse, periodsResponse] = await Promise.all([
         apiClient.getSubjects(currentPage, itemsPerPage, queryFilters),
         apiClient.getModules(),
+        apiClient.getPrograms(),
+        apiClient.getPeriods(),
       ]);
       setSubjects(subjectsResponse.items || []);
       setModules(modulesResponse.items || []);
+      setPrograms(programsResponse.items || []);
+      setPeriods(periodsResponse.items || []);
 
       if (subjectsResponse.totalCount !== undefined) {
         setTotalItems(subjectsResponse.totalCount);
@@ -80,6 +113,12 @@ export default function Subjects() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      // Validate required fields
+      if (!formData.moduleId || !formData.name.trim()) {
+        alert('Por favor complete todos los campos requeridos: Módulo y Nombre de la Materia');
+        return;
+      }
+
       if (editingId) {
         await apiClient.updateSubject(editingId, { id: editingId, ...formData });
       } else {
@@ -94,6 +133,22 @@ export default function Subjects() {
 
   const handleEdit = (subject: Subject) => {
     setFormData({ moduleId: subject.moduleId, subjectNumber: subject.subjectNumber, name: subject.name || '' });
+
+    // Find the corresponding module, period, and program for the subject
+    const module = modules.find(m => m.id === subject.moduleId);
+    const period = module ? periods.find(p => p.id === module.periodId) : null;
+    const program = period ? programs.find(prog => prog.id === period.programId) : null;
+
+    // Set the appropriate filters to match the subject's context
+    if (period) {
+      setFilters(prev => ({
+        ...prev,
+        programId: program?.id || '',
+        periodId: period.id,
+        moduleId: subject.moduleId
+      }));
+    }
+
     setEditingId(subject.id);
     setShowForm(true);
   };
@@ -116,7 +171,22 @@ export default function Subjects() {
 
   const getModuleInfo = (moduleId: string) => {
     const module = modules.find(m => m.id === moduleId);
-    return module ? `Módulo ${module.moduleNumber}` : 'N/A';
+    if (!module) return 'N/A';
+
+    const period = periods.find(p => p.id === module.periodId);
+    const program = programs.find(p => p.id === period?.programId);
+
+    return program && period ?
+      `Carrera: ${program.name}, Período: ${period.periodNumber}, Módulo: ${module.moduleNumber}` :
+      `Módulo ${module.moduleNumber}`;
+  };
+
+  const getProgramIdForModule = (moduleId: string) => {
+    const module = modules.find(m => m.id === moduleId);
+    if (!module) return '';
+
+    const period = periods.find(p => p.id === module.periodId);
+    return period ? period.programId : '';
   };
 
   if (loading && subjects.length === 0) {
@@ -201,15 +271,51 @@ export default function Subjects() {
                 />
               </div>
               <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Carrera:</label>
+                <select
+                  value={filters.programId}
+                  onChange={(e) => handleFilterChange('programId', e.target.value)}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="">Todas</option>
+                  {programs
+                    .filter((program) => !program.isDeleted)
+                    .map((program) => (
+                      <option key={program.id} value={program.id}>
+                        {program.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
+                <select
+                  value={filters.periodId}
+                  onChange={(e) => handleFilterChange('periodId', e.target.value)}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  disabled={!filters.programId}
+                >
+                  <option value="">Todos</option>
+                  {periods
+                    .filter((period) => !period.isDeleted && (!filters.programId || period.programId === filters.programId))
+                    .map((period) => (
+                      <option key={period.id} value={period.id}>
+                        Periodo {period.periodNumber}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
                 <select
                   value={filters.moduleId}
                   onChange={(e) => handleFilterChange('moduleId', e.target.value)}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  disabled={!filters.periodId}
                 >
                   <option value="">Todos</option>
                   {modules
-                    .filter((module) => !module.isDeleted)
+                    .filter((module) => !module.isDeleted && (!filters.periodId || module.periodId === filters.periodId))
                     .map((module) => (
                       <option key={module.id} value={module.id}>
                         Módulo {module.moduleNumber}
@@ -245,17 +351,73 @@ export default function Subjects() {
             </h2>
             <div className="space-y-4">
               <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Carrera:</label>
+                <select
+                  value={getProgramIdForModule(formData.moduleId)}
+                  onChange={(e) => {
+                    // When changing program, reset period and module in form
+                    setFormData(prev => ({
+                      ...prev,
+                      moduleId: '' // Reset module
+                    }));
+                    // Update filters to match the selected program
+                    handleFilterChange('programId', e.target.value);
+                  }}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  disabled={editingId ? true : false} // Disable when editing to maintain consistency
+                >
+                  <option value="">Seleccione una carrera</option>
+                  {programs.filter((p) => !p.isDeleted).map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
+                <select
+                  value={formData.moduleId ? modules.find(m => m.id === formData.moduleId)?.periodId || '' : filters.periodId || ''}
+                  onChange={(e) => {
+                    // When changing period, reset module in form
+                    setFormData(prev => ({
+                      ...prev,
+                      moduleId: '' // Reset module
+                    }));
+                    // Update filters to match the selected period
+                    handleFilterChange('periodId', e.target.value);
+                  }}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  disabled={editingId || !filters.programId ? true : false} // Disable when editing or no program selected
+                >
+                  <option value="">Seleccione un periodo</option>
+                  {periods
+                    .filter((p) => !p.isDeleted && p.programId === filters.programId)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>Periodo {p.periodNumber}</option>
+                    ))}
+                </select>
+              </div>
+              <div>
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
                 <select
                   value={formData.moduleId}
                   onChange={(e) => setFormData({ ...formData, moduleId: e.target.value })}
                   required
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  disabled={editingId || !filters.periodId ? true : false} // Disable when editing or no period selected
                 >
                   <option value="">Seleccione un módulo</option>
-                  {modules.filter((m) => !m.isDeleted).map((m) => (
-                    <option key={m.id} value={m.id}>Módulo {m.moduleNumber}</option>
-                  ))}
+                  {modules
+                    .filter((m) => !m.isDeleted && m.periodId === filters.periodId)
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>Módulo {m.moduleNumber}</option>
+                    ))}
+                  {filters.periodId &&
+                    modules.filter(m => !m.isDeleted && m.periodId === filters.periodId).length === 0 &&
+                    modules.length > 0 && (
+                    <option value="" disabled>
+                      No hay módulos disponibles para este período
+                    </option>
+                  )}
                 </select>
               </div>
               <div>
@@ -307,7 +469,7 @@ export default function Subjects() {
           <table className="min-w-full">
             <thead>
               <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Módulo</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Carrera / Período / Módulo</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Número</th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
