@@ -17,6 +17,9 @@ import type {
   CreateStudentRequest,
   PaginatedResponse,
   ModuleSubject,
+  StudentShift,
+  CreateStudentShiftRequest,
+  UpdateStudentShiftRequest,
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
@@ -917,6 +920,49 @@ class ApiClient {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(backendData)
+    });
+  }
+
+  // Student Shifts
+  async getStudentShifts(
+    page: number = 1,
+    pageSize: number = 100,
+    filters?: QueryFilters
+  ): Promise<PaginatedResponse<StudentShift>> {
+    const endpoint = this.buildPaginatedEndpoint('/StudentShifts', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<StudentShift>>(endpoint);
+  }
+
+  async getStudentShift(id: string): Promise<StudentShift> {
+    return this.request<StudentShift>(`/StudentShifts/${id}`);
+  }
+
+  async createStudentShift(data: CreateStudentShiftRequest): Promise<string> {
+    const backendData = {
+      StudentId: data.studentId,
+      ShiftId: data.shiftId,
+    };
+    return this.request<string>('/StudentShifts', {
+      method: 'POST',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async updateStudentShift(id: string, data: UpdateStudentShiftRequest): Promise<void> {
+    const backendData = {
+      Id: data.id,
+      StudentId: data.studentId,
+      ShiftId: data.shiftId,
+    };
+    return this.request<void>(`/StudentShifts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async deleteStudentShift(id: string): Promise<void> {
+    return this.request<void>(`/StudentShifts/${id}`, {
+      method: 'DELETE',
     });
   }
 }
