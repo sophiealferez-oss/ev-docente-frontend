@@ -26,11 +26,18 @@ export default function ModuleSubjects() {
     subjectId: '',
     periodId: '',
   };
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 13; // Número similar a otras páginas
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
   const [filters, setFilters] = useState(filterDefaults);
   const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1); // Reiniciar a la primera página al cambiar filtros
   };
   const debouncedSearch = useDebounce(filters.search, 400);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
   const [formData, setFormData] = useState<FormData>({
     periodId: '',
     moduleId: '',
@@ -43,13 +50,16 @@ export default function ModuleSubjects() {
       setLoading(true);
       setError(null);
 
-      const [moduleSubjectsResponse, periodsResponse, modulesResponse, subjectsResponse] = await Promise.all([
-        apiClient.getModuleSubjects(1, 100, {
-          search: debouncedSearch,
-          state: filters.state,
-          moduleId: filters.moduleId,
-          subjectId: filters.subjectId,
-        }),
+      // Obtener las relaciones módulo-asignatura con paginación
+      const moduleSubjectsResponse = await apiClient.getModuleSubjects(currentPage, itemsPerPage, {
+        search: debouncedSearch,
+        state: filters.state,
+        moduleId: filters.moduleId,
+        subjectId: filters.subjectId,
+      });
+
+      // Obtener otros datos sin paginación (usualmente son pocos elementos)
+      const [periodsResponse, modulesResponse, subjectsResponse] = await Promise.all([
         apiClient.getPeriods(1, 100),
         apiClient.getModules(1, 100),
         apiClient.getSubjects(1, 100),
@@ -59,13 +69,22 @@ export default function ModuleSubjects() {
       setPeriods(periodsResponse.items.filter(p => !p.isDeleted));
       setModules(modulesResponse.items.filter(m => !m.isDeleted));
       setSubjects(subjectsResponse.items.filter(s => !s.isDeleted));
+
+      // Actualizar información de paginación
+      if (moduleSubjectsResponse.totalCount !== undefined) {
+        setTotalItems(moduleSubjectsResponse.totalCount);
+        setTotalPages(Math.ceil(moduleSubjectsResponse.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al cargar los datos');
       console.error('Error loading data:', err);
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filters.state, filters.moduleId, filters.subjectId]);
+  }, [debouncedSearch, filters.state, filters.moduleId, filters.subjectId, currentPage, refreshKey]);
 
   useEffect(() => {
     loadData();
@@ -125,8 +144,8 @@ export default function ModuleSubjects() {
         await apiClient.createModuleSubject(createData);
       }
 
-      await loadData();
       resetForm();
+      triggerRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar');
       console.error('Error saving module subject:', err);
@@ -502,6 +521,44 @@ export default function ModuleSubjects() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Paginación */}
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-sm text-gray-400">
+            Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="text-white font-medium">{totalItems}</span> resultados
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                currentPage === 1
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+              }`}
+            >
+              ← Anterior
+            </button>
+
+            <span className="px-4 py-2 text-sm text-gray-400">
+              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span>
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages || totalPages === 0}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                currentPage === totalPages || totalPages === 0
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+              }`}
+            >
+              Siguiente →
+            </button>
+          </div>
         </div>
       </div>
     </div>
