@@ -258,12 +258,8 @@ class ApiClient {
   async getCuts(
     page: number = 1,
     pageSize: number = 100,
-    moduleSubjectId?: string
+    filters?: QueryFilters
   ): Promise<PaginatedResponse<Cut>> {
-    const filters: QueryFilters = {};
-    if (moduleSubjectId) {
-      filters.moduleSubjectId = moduleSubjectId;
-    }
     const endpoint = this.buildPaginatedEndpoint('/Cuts', { page, pageSize }, filters);
     return this.request<PaginatedResponse<Cut>>(endpoint);
   }

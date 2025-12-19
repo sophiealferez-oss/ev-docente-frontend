@@ -47,15 +47,24 @@ export default function EvaluationResults() {
   const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
 
   const [filterProfessor, setFilterProfessor] = useState('');
+  const [filterSubject, setFilterSubject] = useState('');
   const [filterModuleSubject, setFilterModuleSubject] = useState('');
   const [filterPeriod, setFilterPeriod] = useState('');
   const [filterCut, setFilterCut] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
   const [searchStudent, setSearchStudent] = useState('');
   const [selectedEvaluation, setSelectedEvaluation] = useState<EvaluationDetail | null>(null);
 
   // Function to create filters object for API call
   const getFiltersForApi = () => {
-    const filters: Record<string, string> = { status: 'COMPLETED' };
+    const filters: Record<string, string> = {};
+
+    // Only add status filter if a specific status is selected, otherwise default to 'COMPLETED'
+    if (filterStatus) {
+      filters['status'] = filterStatus;
+    } else {
+      filters['status'] = 'COMPLETED'; // Default to COMPLETED if no status filter selected
+    }
 
     if (filterProfessor) filters['ProfessorId'] = filterProfessor;
     if (filterSubject) filters['SubjectId'] = filterSubject;
@@ -69,16 +78,14 @@ export default function EvaluationResults() {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalItems, setTotalItems] = useState(0);
 
   useEffect(() => {
     setCurrentPage(1); // Reset to first page when filters change
-  }, [filterProfessor, filterSubject, filterPeriod, filterCut, searchStudent]);
+  }, [filterProfessor, filterSubject, filterPeriod, filterCut, filterStatus, searchStudent]);
 
   useEffect(() => {
     loadData();
-  }, [currentPage, filterProfessor, filterSubject, filterPeriod, filterCut, searchStudent]); // Add currentPage and filters to dependency array
+  }, [currentPage, filterProfessor, filterSubject, filterPeriod, filterCut, filterStatus, searchStudent]); // Add currentPage and filters to dependency array
 
   const loadData = async () => {
     try {
@@ -249,13 +256,15 @@ export default function EvaluationResults() {
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros de Búsqueda</h2>
-              {(filterProfessor || filterModuleSubject || filterPeriod || filterCut || searchStudent) && (
+              {(filterProfessor || filterSubject || filterModuleSubject || filterPeriod || filterCut || filterStatus || searchStudent) && (
                 <button
                   onClick={() => {
                     setFilterProfessor('');
+                    setFilterSubject('');
                     setFilterModuleSubject('');
                     setFilterPeriod('');
                     setFilterCut('');
+                    setFilterStatus('');
                     setSearchStudent('');
                     setCurrentPage(1); // Reset to first page when clearing filters
                   }}
@@ -336,6 +345,24 @@ export default function EvaluationResults() {
               </div>
 
               <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => {
+                    setFilterStatus(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="">Todos los estados</option>
+                  <option value="PENDING">Pendiente</option>
+                  <option value="IN_PROGRESS">En Progreso</option>
+                  <option value="COMPLETED">Completado</option>
+                  <option value="CANCELLED">Cancelado</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar Estudiante:</label>
                 <input
                   type="text"
@@ -356,14 +383,14 @@ export default function EvaluationResults() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
             <div className="text-4xl font-bold text-[#ff5722] mb-2">
-              {totalItems}
+              {filteredSessions.length}
             </div>
             <div className="text-xs tracking-wide uppercase text-gray-400">Evaluaciones Completadas</div>
           </div>
 
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
             <div className="text-4xl font-bold text-[#ff5722] mb-2">
-              {new Set(sessions.map(s => s.professorId)).size}
+              {new Set(filteredSessions.map(s => s.professorId)).size}
             </div>
             <div className="text-xs tracking-wide uppercase text-gray-400">Profesores Evaluados</div>
           </div>
@@ -436,8 +463,8 @@ export default function EvaluationResults() {
         <div className="mt-6 flex items-center justify-between">
           <div className="text-sm text-gray-400">
             Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="text-white font-medium">{totalItems}</span> resultados
+            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, filteredSessions.length)}</span> de{' '}
+            <span className="text-white font-medium">{filteredSessions.length}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -453,14 +480,14 @@ export default function EvaluationResults() {
             </button>
 
             <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span>
+              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{Math.ceil(filteredSessions.length / itemsPerPage)}</span>
             </span>
 
             <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages || totalPages === 0}
+              onClick={() => setCurrentPage(Math.min(Math.ceil(filteredSessions.length / itemsPerPage), currentPage + 1))}
+              disabled={currentPage === Math.ceil(filteredSessions.length / itemsPerPage) || filteredSessions.length === 0}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                currentPage === totalPages || totalPages === 0
+                currentPage === Math.ceil(filteredSessions.length / itemsPerPage) || filteredSessions.length === 0
                   ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
                   : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
               }`}

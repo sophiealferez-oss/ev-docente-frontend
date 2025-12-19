@@ -83,7 +83,7 @@ export default function IndividualStudentReport() {
   const loadPeriods = async (programId: string) => {
     try {
       setLoading(true);
-      const response = await apiClient.getPeriods(1, 1000, programId);
+      const response = await apiClient.getPeriods(1, 1000, { programId });
       setPeriods(response.items || []);
       setFilters(prev => ({ ...prev, periodId: '', moduleId: '', subjectId: '', cutId: '', studentId: '' }));
     } catch (error) {
@@ -96,7 +96,7 @@ export default function IndividualStudentReport() {
   const loadModules = async (periodId: string) => {
     try {
       setLoading(true);
-      const response = await apiClient.getModules(1, 1000, periodId);
+      const response = await apiClient.getModules(1, 1000, { periodId });
       setModules(response.items || []);
       setFilters(prev => ({ ...prev, moduleId: '', subjectId: '', cutId: '', studentId: '' }));
     } catch (error) {
@@ -109,7 +109,7 @@ export default function IndividualStudentReport() {
   const loadSubjects = async (moduleId: string) => {
     try {
       setLoading(true);
-      const response = await apiClient.getSubjects(1, 1000, moduleId);
+      const response = await apiClient.getSubjects(1, 1000, { moduleId });
       setSubjects(response.items || []);
       setFilters(prev => ({ ...prev, subjectId: '', cutId: '', studentId: '' }));
     } catch (error) {
@@ -136,7 +136,7 @@ export default function IndividualStudentReport() {
       }
 
       // Obtenemos cortes asociados a este moduleSubject
-      const cutsResponse = await apiClient.getCuts(1, 1000, moduleSubject.id);
+      const cutsResponse = await apiClient.getCuts(1, 1000, { moduleSubjectId: moduleSubject.id });
       setCuts(cutsResponse.items || []);
       setFilters(prev => ({ ...prev, cutId: '', studentId: '' }));
     } catch (error) {
