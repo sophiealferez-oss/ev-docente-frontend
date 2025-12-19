@@ -11,7 +11,9 @@ import type {
   Student,
   Period,
   Cut,
-  Program
+  Program,
+  ModuleSubject,
+  Module
 } from '../../types';
 
 interface EvaluationDetail {
@@ -22,6 +24,8 @@ interface EvaluationDetail {
   period: Period | null;
   program: Program | null;
   cut: Cut | null;
+  moduleSubject: ModuleSubject | null;
+  module: Module | null;
   baseAnswers: Array<BaseQuestionAnswer & { studentAnswer?: string | null; question?: BaseQuestion }>;
   customAnswers: Array<CustomQuestionAnswer & { question?: CustomQuestion }>;
 }
@@ -39,9 +43,11 @@ export default function EvaluationResults() {
   const [periods, setPeriods] = useState<Period[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [cuts, setCuts] = useState<Cut[]>([]);
+  const [modules, setModules] = useState<Module[]>([]);
+  const [moduleSubjects, setModuleSubjects] = useState<ModuleSubject[]>([]);
 
   const [filterProfessor, setFilterProfessor] = useState('');
-  const [filterSubject, setFilterSubject] = useState('');
+  const [filterModuleSubject, setFilterModuleSubject] = useState('');
   const [filterPeriod, setFilterPeriod] = useState('');
   const [filterCut, setFilterCut] = useState('');
   const [filterStatus] = useState('');
@@ -67,6 +73,8 @@ export default function EvaluationResults() {
         periodsRes,
         programsRes,
         cutsRes,
+        modulesRes,
+        moduleSubjectsRes,
       ] = await Promise.all([
         apiClient.getEvaluationSessions(1, 1000),
         apiClient.getBaseQuestionAnswers(1, 10000),
@@ -79,6 +87,8 @@ export default function EvaluationResults() {
         apiClient.getPeriods(1, 1000),
         apiClient.getPrograms(1, 1000),
         apiClient.getCuts(1, 1000),
+        apiClient.getModules(),
+        apiClient.getModuleSubjects(),
       ]);
 
       setSessions(sessionsRes.items || []);
@@ -92,6 +102,8 @@ export default function EvaluationResults() {
       setPeriods(periodsRes.items || []);
       setPrograms(programsRes.items || []);
       setCuts(cutsRes.items || []);
+      setModules(modulesRes.items || []);
+      setModuleSubjects(moduleSubjectsRes.items || []);
     } catch (err) {
       console.error('Error loading data:', err);
     } finally {
@@ -103,7 +115,7 @@ export default function EvaluationResults() {
     return sessions.filter(session => {
       if (session.status !== 'COMPLETED') return false;
       if (filterProfessor && session.professorId !== filterProfessor) return false;
-      if (filterSubject && session.subjectId !== filterSubject) return false;
+      if (filterModuleSubject && (session as any).moduleSubjectId !== filterModuleSubject) return false;
       if (filterPeriod && session.periodId !== filterPeriod) return false;
       if (filterCut && session.cutId !== filterCut) return false;
       if (filterStatus && session.status !== filterStatus) return false;
@@ -147,6 +159,8 @@ export default function EvaluationResults() {
       period: periods.find(p => p.id === session.periodId) || null,
       program: programs.find(p => p.id === session.programId) || null,
       cut: cuts.find(c => c.id === session.cutId) || null,
+      moduleSubject: moduleSubjects.find(ms => ms.id === (session as any).moduleSubjectId) || null,
+      module: modules.find(m => m.id === session.moduleId) || null,
       baseAnswers: sessionBaseAnswers,
       customAnswers: sessionCustomAnswers,
     };
@@ -155,6 +169,18 @@ export default function EvaluationResults() {
   const getName = (id: string, list: any[], field: string = 'fullName') => {
     const item = list.find(i => i.id === id);
     return item?.[field] || item?.name || 'N/A';
+  };
+
+  const getModuleSubjectName = (moduleSubjectId: string) => {
+    if (!moduleSubjectId || moduleSubjectId === 'null' || moduleSubjectId === 'undefined') return 'N/A';
+    const moduleSubject = moduleSubjects.find(ms => ms.id === moduleSubjectId);
+    if (moduleSubject) {
+      const moduleName = moduleSubject.subjectName || `Materia ${moduleSubject.subjectNumber}`;
+      const moduleNumber = modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A';
+      return `${moduleName} - Módulo ${moduleNumber}, Materia #${moduleSubject.subjectNumber}`;
+    } else {
+      return 'Materia Módulo no encontrada';
+    }
   };
 
   if (loading) {
@@ -198,11 +224,11 @@ export default function EvaluationResults() {
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros de Búsqueda</h2>
-              {(filterProfessor || filterSubject || filterPeriod || filterCut || searchStudent) && (
+              {(filterProfessor || filterModuleSubject || filterPeriod || filterCut || searchStudent) && (
                 <button
                   onClick={() => {
                     setFilterProfessor('');
-                    setFilterSubject('');
+                    setFilterModuleSubject('');
                     setFilterPeriod('');
                     setFilterCut('');
                     setSearchStudent('');
@@ -229,16 +255,20 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia:</label>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
                 <select
-                  value={filterSubject}
-                  onChange={(e) => setFilterSubject(e.target.value)}
+                  value={filterModuleSubject}
+                  onChange={(e) => setFilterModuleSubject(e.target.value)}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
                 >
-                  <option value="">Todas las materias</option>
-                  {subjects.filter(s => !s.isDeleted).map(s => (
-                    <option key={s.id} value={s.id}>{s.name || `Materia ${s.subjectNumber}`}</option>
-                  ))}
+                  <option value="">Todas las materias módulo</option>
+                  {moduleSubjects
+                    .filter((moduleSubject) => !moduleSubject.isDeleted)
+                    .map((moduleSubject) => (
+                      <option key={moduleSubject.id} value={moduleSubject.id}>
+                        {moduleSubject.subjectName || `Materia ${moduleSubject.subjectNumber}`} - Módulo {modules.find(m => m.id === moduleSubject.moduleId)?.moduleNumber || 'N/A'}, Materia #{moduleSubject.subjectNumber}
+                      </option>
+                    ))}
                 </select>
               </div>
 
@@ -313,7 +343,7 @@ export default function EvaluationResults() {
                   Profesor
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                  Materia
+                  Materia Módulo
                 </th>
                 <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Periodo
@@ -341,7 +371,7 @@ export default function EvaluationResults() {
                   <tr key={session.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
                     <td className="px-6 py-4 text-sm text-white">{getName(session.studentId, students)}</td>
                     <td className="px-6 py-4 text-sm text-gray-400">{getName(session.professorId, professors)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{getName(session.subjectId, subjects, 'name')}</td>
+                    <td className="px-6 py-4 text-sm text-gray-400">{getModuleSubjectName((session as any).moduleSubjectId)}</td>
                     <td className="px-6 py-4 text-sm text-gray-400">Periodo {periods.find(p => p.id === session.periodId)?.periodNumber || 'N/A'}</td>
                     <td className="px-6 py-4 text-sm text-gray-400">Corte {cuts.find(c => c.id === session.cutId)?.cutNumber || 'N/A'}</td>
                     <td className="px-6 py-4 text-sm text-gray-400">{session.completedAt ? new Date(session.completedAt).toLocaleDateString() : 'N/A'}</td>
@@ -395,8 +425,10 @@ export default function EvaluationResults() {
                 <div className="font-medium text-white">{selectedEvaluation.professor?.fullName || 'N/A'}</div>
               </div>
               <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Materia</div>
-                <div className="font-medium text-white">{selectedEvaluation.subject?.name || 'N/A'}</div>
+                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Materia Módulo</div>
+                <div className="font-medium text-white">{selectedEvaluation.moduleSubject ?
+                  `${selectedEvaluation.moduleSubject.subjectName || `Materia ${selectedEvaluation.moduleSubject.subjectNumber}`} - Módulo ${selectedEvaluation.module?.moduleNumber || 'N/A'}, Materia #${selectedEvaluation.moduleSubject.subjectNumber}`
+                  : getModuleSubjectName((selectedEvaluation.session as any).moduleSubjectId)}</div>
               </div>
               <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
                 <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Corte</div>
