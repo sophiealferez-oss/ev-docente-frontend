@@ -58,7 +58,29 @@ export default function StudentShifts() {
         apiClient.getShifts(),
       ]);
       setStudentShifts(studentShiftsResponse.items || []);
-      setStudents(studentsResponse.items || []);
+      const initialStudents = studentsResponse.items || [];
+      setStudents(initialStudents);
+
+      // Ensure we have student records for all studentShifts shown in the current page.
+      // Sometimes the students list is paginated and the related student may be outside the first page.
+      try {
+        const missingIds = (studentShiftsResponse.items || [])
+          .map((ss: any) => ss.studentId)
+          .filter((id: string | undefined) => !!id && !initialStudents.some((s) => s.id === id));
+
+        const uniqueMissing = Array.from(new Set(missingIds));
+        if (uniqueMissing.length > 0) {
+          const fetchedMissing = await Promise.all(
+            uniqueMissing.map((id) => apiClient.getStudent(id).catch(() => null))
+          );
+          const validFetched = fetchedMissing.filter(Boolean) as Student[];
+          if (validFetched.length > 0) {
+            setStudents((prev) => [...prev, ...validFetched]);
+          }
+        }
+      } catch (err) {
+        console.warn('No se pudieron obtener estudiantes faltantes', err);
+      }
       setShifts(shiftsResponse.items || []);
 
       if (studentShiftsResponse.totalCount !== undefined) {
@@ -310,14 +332,20 @@ export default function StudentShifts() {
                   </tr>
                 ) : (
                   studentShifts.map((studentShift) => {
-                    const student = students.find(s => s.id === studentShift.studentId);
-                    const shift = shifts.find(s => s.id === studentShift.shiftId);
+                    // More robust student lookup with trimmed IDs to handle potential whitespace issues
+                    const student = students.find(s =>
+                      s.id?.trim().toLowerCase() === studentShift.studentId?.trim().toLowerCase()
+                    );
+
+                    const shift = shifts.find(s =>
+                      s.id?.trim().toLowerCase() === studentShift.shiftId?.trim().toLowerCase()
+                    );
 
                     return (
                       <tr key={studentShift.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
                         <td className="px-6 py-4 text-sm text-white">{studentShift.id}</td>
                         <td className="px-6 py-4 text-sm text-white">{student?.id || studentShift.studentId}</td>
-                        <td className="px-6 py-4 text-sm text-white">{student?.fullName || student?.document || studentShift.studentId}</td>
+                        <td className="px-6 py-4 text-sm text-white">{student?.fullName || student?.document || 'Nombre no disponible'}</td>
                         <td className="px-6 py-4 text-sm text-white">{shift?.id || studentShift.shiftId}</td>
                         <td className="px-6 py-4 text-sm text-white">{shift?.name || 'Sin jornada'}</td>
                       </tr>

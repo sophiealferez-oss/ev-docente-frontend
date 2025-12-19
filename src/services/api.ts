@@ -69,11 +69,29 @@ class ApiClient {
 
       // Convert backend PaginatedList (PascalCase) to frontend PaginatedResponse (camelCase)
       if (data && typeof data === 'object' && 'Items' in data) {
+        // Helper to convert PascalCase keys to camelCase recursively
+        const pascalToCamel = (obj: any): any => {
+          if (obj === null || obj === undefined) return obj;
+          if (Array.isArray(obj)) return obj.map(pascalToCamel);
+          if (typeof obj !== 'object') return obj;
+
+          const result: Record<string, any> = {};
+          Object.keys(obj).forEach((key) => {
+            // convert first letter to lowercase (PascalCase -> camelCase)
+            const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+            result[camelKey] = pascalToCamel(obj[key]);
+          });
+          return result;
+        };
+
+        const rawItems = data.Items || [];
+        const items = rawItems.map((it: any) => pascalToCamel(it));
+
         return {
-          items: data.Items || [],
-          page: data.Page || 1,
-          pageSize: data.PageSize || 0,
-          totalCount: data.TotalCount || 0,
+          items,
+          page: data.Page || data.page || 1,
+          pageSize: data.PageSize || data.pageSize || 0,
+          totalCount: data.TotalCount || data.totalCount || 0,
         } as T;
       }
 
