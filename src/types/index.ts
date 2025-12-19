@@ -65,7 +65,8 @@ export interface EvaluationSession {
   programId: string;
   periodId: string;
   moduleId: string;
-  subjectId: string;
+  moduleSubjectId: string;
+  subjectId?: string | null; // Opcional, ya que no se usa en la API actual
   cutId: string;
   professorId: string;
   status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED';
@@ -74,6 +75,7 @@ export interface EvaluationSession {
   startedAt?: string;
   completedAt?: string;
   summary?: string | null;
+  isDeleted: boolean;
 }
 
 export interface BaseQuestion {
