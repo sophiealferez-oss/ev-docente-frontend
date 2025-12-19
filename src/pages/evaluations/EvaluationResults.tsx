@@ -44,13 +44,35 @@ export default function EvaluationResults() {
   const [filterSubject, setFilterSubject] = useState('');
   const [filterPeriod, setFilterPeriod] = useState('');
   const [filterCut, setFilterCut] = useState('');
-  const [filterStatus] = useState('');
   const [searchStudent, setSearchStudent] = useState('');
   const [selectedEvaluation, setSelectedEvaluation] = useState<EvaluationDetail | null>(null);
 
+  // Function to create filters object for API call
+  const getFiltersForApi = () => {
+    const filters: Record<string, string> = { status: 'COMPLETED' };
+
+    if (filterProfessor) filters['ProfessorId'] = filterProfessor;
+    if (filterSubject) filters['SubjectId'] = filterSubject;
+    if (filterPeriod) filters['PeriodId'] = filterPeriod;
+    if (filterCut) filters['CutId'] = filterCut;
+    if (searchStudent) filters['SearchStudent'] = searchStudent;
+
+    return filters;
+  };
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+
+  useEffect(() => {
+    setCurrentPage(1); // Reset to first page when filters change
+  }, [filterProfessor, filterSubject, filterPeriod, filterCut, searchStudent]);
+
   useEffect(() => {
     loadData();
-  }, []);
+  }, [currentPage, filterProfessor, filterSubject, filterPeriod, filterCut, searchStudent]); // Add currentPage and filters to dependency array
 
   const loadData = async () => {
     try {
@@ -68,7 +90,7 @@ export default function EvaluationResults() {
         programsRes,
         cutsRes,
       ] = await Promise.all([
-        apiClient.getEvaluationSessions(1, 1000),
+        apiClient.getEvaluationSessions(currentPage, itemsPerPage, getFiltersForApi()), // Apply pagination and filters
         apiClient.getBaseQuestionAnswers(1, 10000),
         apiClient.getCustomQuestionAnswers(1, 10000),
         apiClient.getBaseQuestions(1, 1000),
@@ -92,6 +114,15 @@ export default function EvaluationResults() {
       setPeriods(periodsRes.items || []);
       setPrograms(programsRes.items || []);
       setCuts(cutsRes.items || []);
+
+      // Calculate total pages and items
+      if (sessionsRes.totalCount !== undefined) {
+        setTotalItems(sessionsRes.totalCount);
+        setTotalPages(Math.ceil(sessionsRes.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
     } catch (err) {
       console.error('Error loading data:', err);
     } finally {
@@ -99,26 +130,9 @@ export default function EvaluationResults() {
     }
   };
 
+  // Since we now filter on the API side, we just return the sessions
   const getFilteredSessions = () => {
-    return sessions.filter(session => {
-      if (session.status !== 'COMPLETED') return false;
-      if (filterProfessor && session.professorId !== filterProfessor) return false;
-      if (filterSubject && session.subjectId !== filterSubject) return false;
-      if (filterPeriod && session.periodId !== filterPeriod) return false;
-      if (filterCut && session.cutId !== filterCut) return false;
-      if (filterStatus && session.status !== filterStatus) return false;
-
-      if (searchStudent) {
-        const student = students.find(s => s.id === session.studentId);
-        const searchLower = searchStudent.toLowerCase();
-        if (!student?.fullName?.toLowerCase().includes(searchLower) &&
-            !student?.document?.toLowerCase().includes(searchLower)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
+    return sessions;
   };
 
   const getEvaluationDetail = (sessionId: string): EvaluationDetail | null => {
@@ -152,9 +166,50 @@ export default function EvaluationResults() {
     };
   };
 
+  // Función auxiliar para obtener nombre o valor de un elemento en una lista
   const getName = (id: string, list: any[], field: string = 'fullName') => {
+    if (!id) return 'N/A'; // Si no hay ID, retornar N/A directamente
     const item = list.find(i => i.id === id);
-    return item?.[field] || item?.name || 'N/A';
+    if (!item) return 'N/A'; // Si no se encuentra el elemento, retornar N/A
+
+    // Manejar diferentes posibles campos dependiendo del tipo de entidad
+    const value = item?.[field];
+    if (value) return value;
+
+    // Fallback a campo 'name' si field es 'fullName' y no existe
+    if (field === 'fullName' && item.name) return item.name;
+
+    // Otro fallback posible
+    if (item.document) return item.document;
+
+    return 'N/A';
+  };
+
+  // Función para obtener el nombre de la materia basado en moduleSubjectId
+  const getSubjectNameByModuleSubjectId = (moduleSubjectId: string) => {
+    if (!moduleSubjectId) return 'N/A';
+
+    // Buscar el moduleSubjectId correspondiente en la sesión actual
+    // y usar getEvaluationDetail para obtener la información completa
+    // Buscamos en la sesión actual para la que se está mostrando la tabla
+
+    // Para cada moduleSubjectId, necesitamos encontrar su materia correspondiente
+    // En lugar de buscar en la lista de sesiones, vamos a buscar directamente en getEvaluationDetail
+    // Lo que haremos es iterar a través de las sesiones para encontrar una que tenga este moduleSubjectId
+    const sessionWithModuleSubject = sessions.find(session => session.moduleSubjectId === moduleSubjectId);
+
+    if (!sessionWithModuleSubject) {
+      return 'N/A';
+    }
+
+    // Luego obtenemos el detalle de esa sesión para obtener la materia
+    const evaluationDetail = getEvaluationDetail(sessionWithModuleSubject.id);
+
+    if (!evaluationDetail || !evaluationDetail.subject) {
+      return 'N/A';
+    }
+
+    return evaluationDetail.subject.name || 'N/A';
   };
 
   if (loading) {
@@ -206,6 +261,7 @@ export default function EvaluationResults() {
                     setFilterPeriod('');
                     setFilterCut('');
                     setSearchStudent('');
+                    setCurrentPage(1); // Reset to first page when clearing filters
                   }}
                   className="text-xs text-[#ff5722] hover:text-[#ff5722]/80 transition-colors"
                 >
@@ -218,7 +274,10 @@ export default function EvaluationResults() {
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Profesor:</label>
                 <select
                   value={filterProfessor}
-                  onChange={(e) => setFilterProfessor(e.target.value)}
+                  onChange={(e) => {
+                    setFilterProfessor(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
                 >
                   <option value="">Todos los profesores</option>
@@ -232,7 +291,10 @@ export default function EvaluationResults() {
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia:</label>
                 <select
                   value={filterSubject}
-                  onChange={(e) => setFilterSubject(e.target.value)}
+                  onChange={(e) => {
+                    setFilterSubject(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
                 >
                   <option value="">Todas las materias</option>
@@ -246,7 +308,10 @@ export default function EvaluationResults() {
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
                 <select
                   value={filterPeriod}
-                  onChange={(e) => setFilterPeriod(e.target.value)}
+                  onChange={(e) => {
+                    setFilterPeriod(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
                 >
                   <option value="">Todos los periodos</option>
@@ -260,7 +325,10 @@ export default function EvaluationResults() {
                 <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Corte:</label>
                 <select
                   value={filterCut}
-                  onChange={(e) => setFilterCut(e.target.value)}
+                  onChange={(e) => {
+                    setFilterCut(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
                 >
                   <option value="">Todos los cortes</option>
@@ -275,7 +343,10 @@ export default function EvaluationResults() {
                 <input
                   type="text"
                   value={searchStudent}
-                  onChange={(e) => setSearchStudent(e.target.value)}
+                  onChange={(e) => {
+                    setSearchStudent(e.target.value);
+                    setCurrentPage(1); // Reset to first page when filter changes
+                  }}
                   placeholder="Nombre o documento..."
                   className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
                 />
@@ -288,14 +359,14 @@ export default function EvaluationResults() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
             <div className="text-4xl font-bold text-[#ff5722] mb-2">
-              {filteredSessions.length}
+              {totalItems}
             </div>
             <div className="text-xs tracking-wide uppercase text-gray-400">Evaluaciones Completadas</div>
           </div>
 
           <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
             <div className="text-4xl font-bold text-[#ff5722] mb-2">
-              {new Set(filteredSessions.map(s => s.professorId)).size}
+              {new Set(sessions.map(s => s.professorId)).size}
             </div>
             <div className="text-xs tracking-wide uppercase text-gray-400">Profesores Evaluados</div>
           </div>
@@ -339,12 +410,20 @@ export default function EvaluationResults() {
               ) : (
                 filteredSessions.map(session => (
                   <tr key={session.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">{getName(session.studentId, students)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{getName(session.professorId, professors)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{getName(session.subjectId, subjects, 'name')}</td>
+                    {/* Usar getEvaluationDetail para obtener la información completa */}
+                    {(() => {
+                      const detail = getEvaluationDetail(session.id);
+                      return (
+                        <>
+                          <td className="px-6 py-4 text-sm text-white">{detail?.student?.fullName || 'N/A'}</td>
+                          <td className="px-6 py-4 text-sm text-gray-400">{detail?.professor?.fullName || 'N/A'}</td>
+                          <td className="px-6 py-4 text-sm text-gray-400">{detail?.subject?.name || 'N/A'}</td>
+                        </>
+                      );
+                    })()}
                     <td className="px-6 py-4 text-sm text-gray-400">Periodo {periods.find(p => p.id === session.periodId)?.periodNumber || 'N/A'}</td>
                     <td className="px-6 py-4 text-sm text-gray-400">Corte {cuts.find(c => c.id === session.cutId)?.cutNumber || 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{session.completedAt ? new Date(session.completedAt).toLocaleDateString() : 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-gray-400">{session.completedAt ? new Date(session.completedAt).toLocaleDateString() : session.registeredAt ? new Date(session.registeredAt).toLocaleDateString() : 'N/A'}</td>
                     <td className="px-6 py-4 text-sm">
                       <button
                         onClick={() => setSelectedEvaluation(getEvaluationDetail(session.id))}
@@ -362,6 +441,44 @@ export default function EvaluationResults() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Paginación */}
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-sm text-gray-400">
+            Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="text-white font-medium">{totalItems}</span> resultados
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                currentPage === 1
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+              }`}
+            >
+              ← Anterior
+            </button>
+
+            <span className="px-4 py-2 text-sm text-gray-400">
+              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span>
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages || totalPages === 0}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                currentPage === totalPages || totalPages === 0
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+              }`}
+            >
+              Siguiente →
+            </button>
+          </div>
         </div>
       </div>
 
