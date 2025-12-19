@@ -256,8 +256,13 @@ class ApiClient {
   }
 
   // Evaluation Sessions
-  async getEvaluationSessions(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<EvaluationSession>> {
-    return this.request<PaginatedResponse<EvaluationSession>>(`/EvaluationSession?Page=${page}&PageSize=${pageSize}`);
+  async getEvaluationSessions(
+    page: number = 1,
+    pageSize: number = 100,
+    filters?: QueryFilters
+  ): Promise<PaginatedResponse<EvaluationSession>> {
+    const endpoint = this.buildPaginatedEndpoint('/EvaluationSession', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<EvaluationSession>>(endpoint);
   }
 
   async getEvaluationSession(id: string): Promise<EvaluationSession> {
