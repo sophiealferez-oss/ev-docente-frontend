@@ -1,13 +1,15 @@
 import Header from './components/Header';
 import AppRoutes from './routes/AppRoutes';
+import ScrollButton from './components/ScrollButton';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <Header />
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main>
         <AppRoutes />
       </main>
+      <ScrollButton />
     </div>
   );
 }

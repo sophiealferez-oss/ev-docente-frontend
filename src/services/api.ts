@@ -17,6 +17,9 @@ import type {
   CreateStudentRequest,
   PaginatedResponse,
   ModuleSubject,
+  StudentShift,
+  CreateStudentShiftRequest,
+  UpdateStudentShiftRequest,
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
@@ -66,11 +69,29 @@ class ApiClient {
 
       // Convert backend PaginatedList (PascalCase) to frontend PaginatedResponse (camelCase)
       if (data && typeof data === 'object' && 'Items' in data) {
+        // Helper to convert PascalCase keys to camelCase recursively
+        const pascalToCamel = (obj: any): any => {
+          if (obj === null || obj === undefined) return obj;
+          if (Array.isArray(obj)) return obj.map(pascalToCamel);
+          if (typeof obj !== 'object') return obj;
+
+          const result: Record<string, any> = {};
+          Object.keys(obj).forEach((key) => {
+            // convert first letter to lowercase (PascalCase -> camelCase)
+            const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+            result[camelKey] = pascalToCamel(obj[key]);
+          });
+          return result;
+        };
+
+        const rawItems = data.Items || [];
+        const items = rawItems.map((it: any) => pascalToCamel(it));
+
         return {
-          items: data.Items || [],
-          page: data.Page || 1,
-          pageSize: data.PageSize || 0,
-          totalCount: data.TotalCount || 0,
+          items,
+          page: data.Page || data.page || 1,
+          pageSize: data.PageSize || data.pageSize || 0,
+          totalCount: data.TotalCount || data.totalCount || 0,
         } as T;
       }
 
@@ -249,8 +270,13 @@ class ApiClient {
   }
 
   // Evaluation Sessions
-  async getEvaluationSessions(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<EvaluationSession>> {
-    return this.request<PaginatedResponse<EvaluationSession>>(`/EvaluationSession?Page=${page}&PageSize=${pageSize}`);
+  async getEvaluationSessions(
+    page: number = 1,
+    pageSize: number = 100,
+    filters?: QueryFilters
+  ): Promise<PaginatedResponse<EvaluationSession>> {
+    const endpoint = this.buildPaginatedEndpoint('/EvaluationSession', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<EvaluationSession>>(endpoint);
   }
 
   async getEvaluationSession(id: string): Promise<EvaluationSession> {
@@ -280,8 +306,17 @@ class ApiClient {
   }
 
   // Custom Questions
-  async getCustomQuestions(): Promise<PaginatedResponse<CustomQuestion>> {
-    return this.request<PaginatedResponse<CustomQuestion>>('/CustomQuestions');
+  async getCustomQuestions(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<CustomQuestion>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/CustomQuestions', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<CustomQuestion>>(endpoint);
   }
 
   // Evaluation Flow
@@ -745,6 +780,7 @@ class ApiClient {
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
       ModuleSubjectId: data.moduleSubjectId,
+      StudentShiftId: (data as any).studentShiftId || null,
     };
     return this.request<string>('/StudentEnrollments', {
       method: 'POST',
@@ -759,6 +795,7 @@ class ApiClient {
       PeriodId: data.periodId,
       ModuleId: data.moduleId,
       ModuleSubjectId: data.moduleSubjectId,
+      StudentShiftId: (data as any).studentShiftId || null,
     };
     return this.request<void>(`/StudentEnrollments/${id}`, {
       method: 'PUT',
@@ -789,7 +826,7 @@ class ApiClient {
   async createProfessorSubject(data: import('../types').CreateProfessorSubjectRequest): Promise<string> {
     const backendData = {
       ProfessorId: data.professorId,
-      SubjectId: data.subjectId,
+      ModuleSubjectId: data.moduleSubjectId,
     };
     return this.request<string>('/ProfessorSubjects', {
       method: 'POST',
@@ -858,8 +895,17 @@ class ApiClient {
   }
 
   // Base Question Answers - Get answers for evaluation
-  async getBaseQuestionAnswers(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<import('../types').BaseQuestionAnswer>> {
-    return this.request<PaginatedResponse<import('../types').BaseQuestionAnswer>>(`/BaseQuestionAnswers?Page=${page}&PageSize=${pageSize}`);
+  async getBaseQuestionAnswers(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<import('../types').BaseQuestionAnswer>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/BaseQuestionAnswers', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<import('../types').BaseQuestionAnswer>>(endpoint);
   }
 
   async getBaseQuestionAnswer(id: string): Promise<import('../types').BaseQuestionAnswer> {
@@ -867,12 +913,26 @@ class ApiClient {
   }
 
   // Custom Question Answers - Get custom answers for evaluation
-  async getCustomQuestionAnswers(page: number = 1, pageSize: number = 100): Promise<PaginatedResponse<import('../types').CustomQuestionAnswer>> {
-    return this.request<PaginatedResponse<import('../types').CustomQuestionAnswer>>(`/CustomQuestionAnswers?Page=${page}&PageSize=${pageSize}`);
+  async getCustomQuestionAnswers(
+    page: number = 1,
+    pageSize: number = 100,
+    evaluationSessionId?: string
+  ): Promise<PaginatedResponse<import('../types').CustomQuestionAnswer>> {
+    const filters: QueryFilters = {};
+    if (evaluationSessionId) {
+      filters.evaluationSessionId = evaluationSessionId;
+    }
+    const endpoint = this.buildPaginatedEndpoint('/CustomQuestionAnswers', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<import('../types').CustomQuestionAnswer>>(endpoint);
   }
 
   async getCustomQuestionAnswer(id: string): Promise<import('../types').CustomQuestionAnswer> {
     return this.request<import('../types').CustomQuestionAnswer>(`/CustomQuestionAnswers/${id}`);
+  }
+
+  // Student by ID
+  async getStudentById(id: string): Promise<Student> {
+    return this.request<Student>(`/Students/${id}`);
   }
 
   // Cut Summaries - Get cut summaries for reports
@@ -917,6 +977,49 @@ class ApiClient {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(backendData)
+    });
+  }
+
+  // Student Shifts
+  async getStudentShifts(
+    page: number = 1,
+    pageSize: number = 100,
+    filters?: QueryFilters
+  ): Promise<PaginatedResponse<StudentShift>> {
+    const endpoint = this.buildPaginatedEndpoint('/StudentShifts', { page, pageSize }, filters);
+    return this.request<PaginatedResponse<StudentShift>>(endpoint);
+  }
+
+  async getStudentShift(id: string): Promise<StudentShift> {
+    return this.request<StudentShift>(`/StudentShifts/${id}`);
+  }
+
+  async createStudentShift(data: CreateStudentShiftRequest): Promise<string> {
+    const backendData = {
+      StudentId: data.studentId,
+      ShiftId: data.shiftId,
+    };
+    return this.request<string>('/StudentShifts', {
+      method: 'POST',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async updateStudentShift(id: string, data: UpdateStudentShiftRequest): Promise<void> {
+    const backendData = {
+      Id: data.id,
+      StudentId: data.studentId,
+      ShiftId: data.shiftId,
+    };
+    return this.request<void>(`/StudentShifts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(backendData),
+    });
+  }
+
+  async deleteStudentShift(id: string): Promise<void> {
+    return this.request<void>(`/StudentShifts/${id}`, {
+      method: 'DELETE',
     });
   }
 }

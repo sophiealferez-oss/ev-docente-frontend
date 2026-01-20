@@ -65,7 +65,8 @@ export interface EvaluationSession {
   programId: string;
   periodId: string;
   moduleId: string;
-  subjectId: string;
+  moduleSubjectId: string;
+  subjectId?: string | null; // Opcional, ya que no se usa en la API actual
   cutId: string;
   professorId: string;
   status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED';
@@ -74,6 +75,7 @@ export interface EvaluationSession {
   startedAt?: string;
   completedAt?: string;
   summary?: string | null;
+  isDeleted: boolean;
 }
 
 export interface BaseQuestion {
@@ -331,6 +333,7 @@ export interface CreateStudentEnrollmentRequest {
   periodId: string;
   moduleId: string;
   moduleSubjectId: string;
+  studentShiftId?: string | null;
 }
 
 export interface UpdateStudentEnrollmentRequest {
@@ -339,11 +342,12 @@ export interface UpdateStudentEnrollmentRequest {
   periodId: string;
   moduleId: string;
   moduleSubjectId: string;
+  studentShiftId?: string | null;
 }
 
 export interface CreateProfessorSubjectRequest {
   professorId: string;
-  subjectId: string;
+  moduleSubjectId: string;
 }
 
 export interface UpdateStudentRequest {
@@ -419,4 +423,22 @@ export interface SubjectSummary {
   cutSummary1?: CutSummary;
   cutSummary2?: CutSummary;
   cutSummary3?: CutSummary;
+}
+
+// Student Shift type
+export interface StudentShift {
+  id: string;
+  studentId: string;
+  shiftId: string;
+}
+
+export interface CreateStudentShiftRequest {
+  studentId: string;
+  shiftId: string;
+}
+
+export interface UpdateStudentShiftRequest {
+  id: string;
+  studentId: string;
+  shiftId: string;
 }

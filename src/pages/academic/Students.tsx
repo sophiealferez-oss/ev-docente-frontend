@@ -1,0 +1,359 @@
+import { useState, useEffect, useCallback } from 'react';
+import { apiClient } from '../../services/api';
+import type { Student } from '../../types';
+import { useDebounce } from '../../hooks/useDebounce';
+
+interface StudentFormData {
+  document: string;
+  phoneNumber: string;
+  fullName?: string | null;
+}
+
+export default function Students() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const filterDefaults = {
+    search: '',
+    document: '',
+    state: 'active',
+    shiftId: '',
+  };
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 13;
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
+  const [filters, setFilters] = useState(filterDefaults);
+  const handleFilterChange = (key: keyof typeof filterDefaults, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  };
+  const debouncedSearch = useDebounce(filters.search, 400);
+  const debouncedDocument = useDebounce(filters.document, 400);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
+  const [formData, setFormData] = useState<StudentFormData>({
+    document: '',
+    phoneNumber: '',
+    fullName: '',
+  });
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const queryFilters: Record<string, string | number | boolean | undefined> = {};
+
+      if (debouncedSearch && debouncedSearch.trim()) {
+        queryFilters.Search = debouncedSearch.trim();
+      }
+
+      if (debouncedDocument && debouncedDocument.trim()) {
+        queryFilters.Document = debouncedDocument.trim();
+      }
+
+      if (filters.state && filters.state !== '') {
+        queryFilters.State = filters.state;
+      }
+
+      if (filters.shiftId && filters.shiftId !== '') {
+        queryFilters.ShiftId = filters.shiftId;
+      }
+      const studentsResponse = await apiClient.getStudents(currentPage, itemsPerPage, queryFilters);
+      setStudents(studentsResponse.items || []);
+
+      if (studentsResponse.totalCount !== undefined) {
+        setTotalItems(studentsResponse.totalCount);
+        setTotalPages(Math.ceil(studentsResponse.totalCount / itemsPerPage));
+      } else {
+        setTotalItems(0);
+        setTotalPages(0);
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Error al cargar datos';
+      console.error('Error loading data:', err);
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, debouncedDocument, filters.state, filters.shiftId, currentPage, refreshKey]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const studentData = {
+        ...formData,
+        shiftId: ''
+      };
+      await apiClient.createStudent(studentData);
+      setFormData({
+        document: '',
+        phoneNumber: '',
+        fullName: '',
+      });
+      setShowForm(false);
+      triggerRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al crear estudiante');
+    }
+  };
+
+  if (loading && students.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando estudiantes...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+      {/* Hero Section */}
+      <div className="relative mb-12 overflow-hidden rounded-2xl">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=1920&q=80')`,
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+
+        <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+            Gestión Académica
+          </p>
+          <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
+            GESTIÓN DE ESTUDIANTES
+          </h1>
+          <p className="text-gray-400 text-sm max-w-2xl">
+            Administra la información de los estudiantes del sistema
+          </p>
+
+          {!showForm && (
+            <button
+              onClick={() => setShowForm(true)}
+              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>+</span> Nuevo Estudiante
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto">
+        {/* Error */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-900/20 border border-red-800 text-red-400 rounded-lg">
+            <h3 className="font-medium mb-1">Error al cargar datos</h3>
+            <p className="text-sm">{error}</p>
+            <button
+              onClick={fetchData}
+              className="mt-3 bg-red-800 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {/* Filtros */}
+        <div className="mb-8">
+          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-medium text-white">Filtros</h2>
+              <button
+                type="button"
+                onClick={() => setFilters({ ...filterDefaults })}
+                className="text-sm text-[#ff5722] hover:text-[#ff5722]/80 transition-colors cursor-pointer"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <input
+                  type="text"
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange('search', e.target.value)}
+                  placeholder="Nombre o documento"
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Documento exacto:</label>
+                <input
+                  type="text"
+                  value={filters.document}
+                  onChange={(e) => handleFilterChange('document', e.target.value)}
+                  placeholder="Ej: 12345678"
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <select
+                  value={filters.state}
+                  onChange={(e) => handleFilterChange('state', e.target.value)}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                >
+                  <option value="active">Activos</option>
+                  <option value="deleted">Eliminados</option>
+                  <option value="all">Todos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {loading && (
+          <div className="mb-4 text-sm text-gray-500">Actualizando estudiantes...</div>
+        )}
+
+        {/* Formulario */}
+        {showForm && (
+          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
+            <h2 className="text-xl font-medium text-white mb-6">Nuevo Estudiante</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Nombre Completo:</label>
+                <input
+                  type="text"
+                  value={formData.fullName || ''}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Documento:</label>
+                <input
+                  type="text"
+                  value={formData.document}
+                  onChange={(e) => setFormData({ ...formData, document: e.target.value })}
+                  required
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Número de Teléfono:</label>
+                <input
+                  type="tel"
+                  value={formData.phoneNumber}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\s/g, '');
+                    setFormData({ ...formData, phoneNumber: value });
+                  }}
+                  required
+                  pattern="^3[0-9]{9}$"
+                  title="El número debe comenzar con 3 y tener exactamente 10 dígitos sin espacios"
+                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                />
+              </div>
+
+              <div className="p-4 bg-blue-900/20 border border-blue-800 rounded-lg">
+                <p className="text-sm text-blue-400">
+                  Nota: Para asociar una jornada al estudiante, vaya a la sección "Estudiantes-Jornadas" después de crear el estudiante.
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSubmit(e);
+                  }}
+                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                >
+                  Crear Estudiante
+                </button>
+                <button
+                  onClick={() => setShowForm(false)}
+                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tabla */}
+        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+          <table className="min-w-full">
+            <thead>
+              <tr className="border-b border-gray-800">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre Completo</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Documento</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Número de Teléfono</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && students.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="px-6 py-8 text-center text-sm text-gray-500">
+                    Cargando estudiantes...
+                  </td>
+                </tr>
+              ) : students.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="px-6 py-8 text-center text-sm text-gray-500">
+                    No hay estudiantes registrados
+                  </td>
+                </tr>
+              ) : (
+                students.map((student) => (
+                  <tr key={student.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
+                    <td className="px-6 py-4 text-sm text-white">{student.fullName || 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-white">{student.document || 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-white">{student.phoneNumber || 'N/A'}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Paginación */}
+        <div className="mt-6 flex items-center justify-between">
+          <div className="text-sm text-gray-400">
+            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-white">{totalItems}</span> resultados
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                currentPage === 1
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+              }`}
+            >
+              Anterior
+            </button>
+
+            <span className="px-4 py-2 text-gray-400">
+              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages || totalPages === 0}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                currentPage === totalPages || totalPages === 0
+                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+              }`}
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
