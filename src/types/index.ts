@@ -57,6 +57,7 @@ export interface Cut {
   id: string;
   moduleSubjectId: string;
   cutNumber: number;
+  status: string;
   isDeleted: boolean;
 }
 
