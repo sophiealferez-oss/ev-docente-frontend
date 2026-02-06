@@ -220,14 +220,14 @@ export default function GenerateSubjectSummary() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando datos...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando datos...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -236,16 +236,16 @@ export default function GenerateSubjectSummary() {
             backgroundImage: `url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Módulo de Evaluación
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             GENERAR RESUMEN DE ASIGNATURA
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Esta página identifica asignaturas que tienen los 3 cortes completos con sus resúmenes, pero aún no tienen un resumen de asignatura generado.
           </p>
         </div>
@@ -273,50 +273,50 @@ export default function GenerateSubjectSummary() {
 
         {/* Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-4">
-            <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Datos Cargados</div>
-            <div className="text-sm text-white">
+          <div className="bg-white border border-gray-200 rounded-lg p-4">
+            <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Datos Cargados</div>
+            <div className="text-sm text-gray-900">
               {subjects.length} asignaturas, {professors.length} profesores, {cutSummaries.length} resúmenes
             </div>
           </div>
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-4">
-            <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Módulos y Programas</div>
-            <div className="text-sm text-white">
+          <div className="bg-white border border-gray-200 rounded-lg p-4">
+            <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Módulos y Programas</div>
+            <div className="text-sm text-gray-900">
               {modules.length} módulos, {programs.length} programas, {periods.length} periodos
             </div>
           </div>
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-4">
-            <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Asignaturas Pendientes</div>
-            <div className="text-2xl font-bold text-[#ff5722]">
+          <div className="bg-white border border-gray-200 rounded-lg p-4">
+            <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Asignaturas Pendientes</div>
+            <div className="text-2xl font-bold text-[#030568]">
               {subjectsNeedingSummary.length}
             </div>
           </div>
         </div>
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Asignatura
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Profesor
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Módulo
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Programa
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Periodo
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Cortes Completados
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Acción
                 </th>
               </tr>
@@ -324,32 +324,32 @@ export default function GenerateSubjectSummary() {
             <tbody>
               {subjectsNeedingSummary.length > 0 ? (
                 subjectsNeedingSummary.map((subjectData, index) => (
-                  <tr key={index} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">
+                  <tr key={index} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">
                       {subjectData.subjectName}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       {subjectData.professorName}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       {subjectData.moduleName}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       {subjectData.programName}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       Periodo {subjectData.periodNumber}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       {subjectData.cutSummaries.length} de 3 cortes completados
                     </td>
                     <td className="px-6 py-4 text-sm">
                       <button
                         onClick={() => handleGenerateSummary(subjectData)}
                         disabled={loadingGeneration}
-                        className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        Generar Resumen
+                        Generar resumen
                       </button>
                     </td>
                   </tr>
@@ -369,7 +369,7 @@ export default function GenerateSubjectSummary() {
         <div className="mt-8">
           <button
             onClick={loadAllData}
-            className="bg-[#111111] hover:bg-[#1a1a1a] border border-gray-800 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+            className="bg-white hover:bg-gray-100 border border-gray-200 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors"
           >
             Recargar Datos
           </button>

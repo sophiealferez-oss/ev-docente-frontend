@@ -23,6 +23,7 @@ import type {
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const API_KEY = import.meta.env.VITE_API_KEY || '';
 
 type QueryFilters = Record<string, string | number | boolean | undefined | null>;
 
@@ -38,6 +39,7 @@ class ApiClient {
         ...options,
         headers: {
           'Content-Type': 'application/json',
+          ...(API_KEY ? { 'X-Api-Key': API_KEY } : {}),
           ...options?.headers,
         },
       });
@@ -445,6 +447,7 @@ class ApiClient {
       ShiftId: data.shiftId,
       FullName: data.fullName,
       Document: data.document,
+      Email: data.email || null,
     };
     return this.request<string>('/Professors', {
       method: 'POST',
@@ -458,6 +461,7 @@ class ApiClient {
       ShiftId: data.shiftId,
       FullName: data.fullName,
       Document: data.document,
+      Email: data.email || null,
     };
     return this.request<void>(`/Professors/${id}`, {
       method: 'PUT',
@@ -1021,6 +1025,157 @@ class ApiClient {
     return this.request<void>(`/StudentShifts/${id}`, {
       method: 'DELETE',
     });
+  }
+
+  // Schedule Suggestions (AI)
+  async getScheduleSuggestion(shiftId: string, cutId: string): Promise<{
+    shiftName: string;
+    cutNumber: number;
+    cutStatus: string;
+    totalStudents: number;
+    subjects: string[];
+    existingSchedulesCount: number;
+    aiSuggestion: string;
+  }> {
+    return this.request(`/ScheduleSuggestions/suggest`, {
+      method: 'POST',
+      body: JSON.stringify({ ShiftId: shiftId, CutId: cutId }),
+    });
+  }
+
+  async getScheduleStatus(shiftId: string): Promise<{
+    shiftName: string;
+    schedules: {
+      active: number;
+      closed: number;
+      total: number;
+      details: Array<{
+        id: string;
+        scheduledDate: string;
+        subjectOrder: number;
+        classStartTime: string;
+        classEndTime: string;
+        evaluationMinutesBefore: number;
+      }>;
+    };
+    evaluationSessions: {
+      scheduled: number;
+      inProgress: number;
+      completed: number;
+      canceled: number;
+      total: number;
+    };
+    completionRate: number;
+  }> {
+    return this.request(`/ScheduleSuggestions/status/${shiftId}`);
+  }
+
+  // Congratulations (Top Professors)
+  async getTopProfessors(minScore: number = 4.0, limit: number = 10): Promise<{
+    totalTopProfessors: number;
+    minScoreThreshold: number;
+    professors: Array<{
+      professorId: string;
+      professorName: string;
+      email: string | null;
+      document: string;
+      averageScore: number;
+      totalEvaluations: number;
+      subjects: string;
+      programs: string;
+      categoryScores: Record<string, number>;
+      hasEmail: boolean;
+    }>;
+  }> {
+    return this.request(`/Congratulations/top-professors?minScore=${minScore}&limit=${limit}`);
+  }
+
+  async sendCongratulations(professorIds: string[]): Promise<{
+    totalRequested: number;
+    totalSent: number;
+    totalSkipped: number;
+    totalErrors: number;
+    results: Array<{
+      professorId: string;
+      professorName?: string;
+      email?: string;
+      averageScore?: number;
+      status: string;
+      message: string;
+    }>;
+  }> {
+    return this.request(`/Congratulations/send`, {
+      method: 'POST',
+      body: JSON.stringify({ ProfessorIds: professorIds }),
+    });
+  }
+
+  async previewCongratulation(professorId: string): Promise<{
+    professorName: string;
+    email: string;
+    averageScore: number;
+    totalEvaluations: number;
+    subjects: string;
+    program: string;
+    categoryScores: Record<string, number>;
+    htmlPreview: string;
+  }> {
+    return this.request(`/Congratulations/preview/${professorId}`, {
+      method: 'POST',
+    });
+  }
+
+  // Sentiment Analysis (AI)
+  async analyzeProfessorSentiment(professorId: string): Promise<{
+    professorId: string;
+    professorName: string;
+    totalTextResponses: number;
+    analyzedResponses: number;
+    averageScore: number;
+    subject: string;
+    sentimentAnalysis: string;
+  }> {
+    return this.request(`/SentimentAnalysis/professor/${professorId}`, {
+      method: 'POST',
+    });
+  }
+
+  async getSentimentAlerts(lowScoreThreshold: number = 2.5, minEvaluations: number = 3): Promise<{
+    totalAlerts: number;
+    highAlerts: number;
+    mediumAlerts: number;
+    lowScoreThreshold: number;
+    minEvaluations: number;
+    alerts: Array<{
+      professorId: string;
+      professorName: string;
+      email: string | null;
+      averageScore: number;
+      totalEvaluations: number;
+      subjects: string;
+      alertLevel: string;
+      message: string;
+    }>;
+  }> {
+    return this.request(`/SentimentAnalysis/alerts?lowScoreThreshold=${lowScoreThreshold}&minEvaluations=${minEvaluations}`);
+  }
+
+  async getProfessorTrends(professorId: string): Promise<{
+    professorId: string;
+    professorName: string;
+    trend: string;
+    dataPoints: number;
+    overallAverage: number;
+    highestScore: number;
+    lowestScore: number;
+    trendData: Array<{
+      date: string;
+      averageScore: number;
+      questionsAnswered: number;
+      subject: string;
+    }>;
+  }> {
+    return this.request(`/SentimentAnalysis/trends/${professorId}`);
   }
 }
 

@@ -50,7 +50,7 @@ export default function ModuleSubjects() {
       setLoading(true);
       setError(null);
 
-      // Obtener las relaciones módulo-asignatura con paginación
+      // Obtener las relaciones de materias por módulo con paginación
       const moduleSubjectsResponse = await apiClient.getModuleSubjects(currentPage, itemsPerPage, {
         search: debouncedSearch,
         state: filters.state,
@@ -165,7 +165,7 @@ export default function ModuleSubjects() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Está seguro de que desea eliminar esta relación módulo-asignatura?')) {
+    if (!window.confirm('¿Está seguro de que desea eliminar esta relación de materia por módulo?')) {
       return;
     }
 
@@ -215,14 +215,14 @@ export default function ModuleSubjects() {
 
   if (loading && moduleSubjects.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando relaciones...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando relaciones...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -231,23 +231,23 @@ export default function ModuleSubjects() {
             backgroundImage: `url('https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Módulo Académico
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
-            RELACIONES MÓDULO-ASIGNATURA
+            MATERIAS POR MÓDULO
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Gestiona las relaciones entre módulos y asignaturas
           </p>
 
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+              className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
             >
               <span>+</span> Agregar Nueva Relación
             </button>
@@ -258,35 +258,35 @@ export default function ModuleSubjects() {
       <div className="max-w-6xl mx-auto">
         {/* Filtros */}
         <div className="mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros</h2>
+              <h2 className="text-xs tracking-widest uppercase text-gray-600">Filtros</h2>
               <button
                 type="button"
                 onClick={() => setFilters({ ...filterDefaults })}
-                className="text-xs text-[#ff5722] hover:text-[#ff5722]/80 transition-colors"
+                className="text-xs text-[#030568] hover:text-[#030568]/80 transition-colors"
               >
                 × Limpiar filtros
               </button>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Buscar:</label>
                 <input
                   type="text"
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   placeholder="Buscar..."
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estado:</label>
                 <select
                   value={filters.state}
                   onChange={(e) => handleFilterChange('state', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="active">Activo</option>
                   <option value="deleted">Eliminado</option>
@@ -295,11 +295,11 @@ export default function ModuleSubjects() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Periodo:</label>
                 <select
                   value={filters.periodId}
                   onChange={(e) => handleFilterChange('periodId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos</option>
                   {periods.map(period => (
@@ -311,11 +311,11 @@ export default function ModuleSubjects() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Módulo:</label>
                 <select
                   value={filters.moduleId}
                   onChange={(e) => handleFilterChange('moduleId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos</option>
                   {modules
@@ -329,11 +329,11 @@ export default function ModuleSubjects() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Asignatura:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Asignatura:</label>
                 <select
                   value={filters.subjectId}
                   onChange={(e) => handleFilterChange('subjectId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos</option>
                   {subjects.map(subject => (
@@ -356,19 +356,19 @@ export default function ModuleSubjects() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
-              {editingId ? 'Editar Relación Módulo-Asignatura' : 'Nueva Relación Módulo-Asignatura'}
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
+              {editingId ? 'Editar relación de materia por módulo' : 'Nueva relación de materia por módulo'}
             </h2>
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Periodo:</label>
                   <select
                     name="periodId"
                     value={formData.periodId}
                     onChange={handleInputChange}
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   >
                     <option value="">Seleccione un periodo</option>
                     {periods.map(period => (
@@ -380,13 +380,13 @@ export default function ModuleSubjects() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Módulo:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Módulo:</label>
                   <select
                     name="moduleId"
                     value={formData.moduleId}
                     onChange={handleInputChange}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   >
                     <option value="">Seleccione un módulo</option>
                     {modules
@@ -400,13 +400,13 @@ export default function ModuleSubjects() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Asignatura:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Asignatura:</label>
                   <select
                     name="subjectId"
                     value={formData.subjectId}
                     onChange={handleInputChange}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   >
                     <option value="">Seleccione una asignatura</option>
                     {subjects.map(subject => (
@@ -418,14 +418,14 @@ export default function ModuleSubjects() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Número de Asignatura:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Número de Asignatura:</label>
                   <input
                     type="number"
                     name="subjectNumber"
                     value={formData.subjectNumber}
                     onChange={handleInputChange}
                     min="1"
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                 </div>
               </div>
@@ -433,14 +433,14 @@ export default function ModuleSubjects() {
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={handleSubmit}
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
                 >
                   {editingId ? 'Actualizar' : 'Guardar'}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                  className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors"
                 >
                   Cancelar
                 </button>
@@ -450,23 +450,23 @@ export default function ModuleSubjects() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">ID</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Módulo</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Asignatura</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Número</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Estado</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">ID</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Módulo</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Asignatura</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Número</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Estado</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {filteredModuleSubjects.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-sm text-gray-500">
-                    No se encontraron relaciones módulo-asignatura
+                    No se encontraron relaciones de materias por módulo
                   </td>
                 </tr>
               ) : (
@@ -475,15 +475,15 @@ export default function ModuleSubjects() {
                   const subject = subjects.find(s => s.id === moduleSubject.subjectId);
 
                   return (
-                    <tr key={moduleSubject.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
+                    <tr key={moduleSubject.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
                       <td className="px-6 py-4 text-sm text-gray-500">{moduleSubject.id}</td>
-                      <td className="px-6 py-4 text-sm text-white">
+                      <td className="px-6 py-4 text-sm text-gray-900">
                         {module ? `Módulo ${module.moduleNumber}` : 'N/A'}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                      <td className="px-6 py-4 text-sm text-gray-600">
                         {subject?.name || `Asignatura ${subject?.subjectNumber}`}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{moduleSubject.subjectNumber}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{moduleSubject.subjectNumber}</td>
                       <td className="px-6 py-4 text-sm">
                         <span className={`px-2.5 py-1 inline-flex text-xs font-medium rounded-full ${
                           moduleSubject.isDeleted
@@ -525,10 +525,10 @@ export default function ModuleSubjects() {
 
         {/* Paginación */}
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="text-white font-medium">{totalItems}</span> resultados
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="text-gray-900 font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+            <span className="text-gray-900 font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="text-gray-900 font-medium">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -536,15 +536,15 @@ export default function ModuleSubjects() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               ← Anterior
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span>
+            <span className="px-4 py-2 text-sm text-gray-600">
+              Página <span className="text-gray-900">{currentPage}</span> de <span className="text-gray-900">{totalPages}</span>
             </span>
 
             <button
@@ -552,8 +552,8 @@ export default function ModuleSubjects() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               Siguiente →

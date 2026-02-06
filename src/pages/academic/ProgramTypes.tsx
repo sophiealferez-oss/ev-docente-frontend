@@ -58,14 +58,14 @@ export default function ProgramTypes() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
+      <div className="min-h-screen bg-white pt-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="bg-red-900/20 border border-red-800 text-red-400 px-6 py-4 rounded-lg">
             <h3 className="font-semibold mb-2">Error al cargar datos</h3>
             <p className="text-sm">{error}</p>
             <button
               onClick={loadData}
-              className="mt-4 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2 px-6 rounded-lg transition-colors"
+              className="mt-4 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2 px-6 rounded-lg transition-colors"
             >
               Reintentar
             </button>
@@ -76,7 +76,7 @@ export default function ProgramTypes() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -85,22 +85,22 @@ export default function ProgramTypes() {
             backgroundImage: `url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRug1YP1jVX-LsxVhJB7wrpWQWXM4pYl9xMTA&s')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Módulo Académico
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             GESTIÓN DE TIPOS DE PROGRAMA
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administra los tipos de programas académicos del sistema
           </p>
 
           <button
             onClick={() => setShowForm(!showForm)}
-            className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+            className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             <span>{showForm ? '×' : '+'}</span> {showForm ? 'Cancelar' : 'Nuevo Tipo'}
           </button>
@@ -114,13 +114,13 @@ export default function ProgramTypes() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
               Crear Nuevo Tipo de Programa
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">
                   Código del Tipo:
                 </label>
                 <input
@@ -129,12 +129,12 @@ export default function ProgramTypes() {
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   required
                   placeholder="Ej: TÉCNICOS LABORALES, PREGRADOS, POSTGRADOS"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
               >
                 Crear Tipo de Programa
               </button>
@@ -143,14 +143,14 @@ export default function ProgramTypes() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Nombre
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Acciones
                 </th>
               </tr>
@@ -172,8 +172,8 @@ export default function ProgramTypes() {
                 programTypes
                   .filter((pt) => !pt.isDeleted)
                   .map((pt) => (
-                    <tr key={pt.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                      <td className="px-6 py-4 text-sm text-white">{pt.code}</td>
+                    <tr key={pt.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                      <td className="px-6 py-4 text-sm text-gray-900">{pt.code}</td>
                       <td className="px-6 py-4 text-sm">
                         <button
                           onClick={() => handleDelete(pt.id)}

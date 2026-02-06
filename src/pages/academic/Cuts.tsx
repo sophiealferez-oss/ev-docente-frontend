@@ -128,14 +128,14 @@ export default function Cuts() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
+      <div className="min-h-screen bg-white pt-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="bg-red-900/20 border border-red-800 text-red-400 px-6 py-4 rounded-lg">
             <h3 className="font-semibold mb-2">Error al cargar datos</h3>
             <p className="text-sm">{error}</p>
             <button
               onClick={fetchData}
-              className="mt-4 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2 px-6 rounded-lg transition-colors"
+              className="mt-4 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2 px-6 rounded-lg transition-colors"
             >
               Reintentar
             </button>
@@ -157,7 +157,7 @@ export default function Cuts() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -166,22 +166,22 @@ export default function Cuts() {
             backgroundImage: `url('https://elements-resized.envatousercontent.com/elements-video-cover-images/b8cf9051-d911-4e0f-afa0-7fafba640e08/video_preview/video_preview_0000.jpg?w=500&cf_fit=cover&q=85&format=auto&s=90532e3d9449b4cc3c4eda45671e72ae423c3a58a6e0ec1b55f732b5382e6200')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Gestión Académica
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             CORTES ACADÉMICOS
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administrar cortes académicos
           </p>
 
           <button
             onClick={() => setShowForm(!showForm)}
-            className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+            className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             <span>+</span> {showForm ? 'Cancelar' : 'Nuevo Corte'}
           </button>
@@ -191,34 +191,34 @@ export default function Cuts() {
       <div className="max-w-6xl mx-auto">
         {/* Filtros */}
         <div className="mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros</h2>
+              <h2 className="text-xs tracking-widest uppercase text-gray-600">Filtros</h2>
               <button
                 type="button"
                 onClick={() => setFilters({ ...filterDefaults })}
-                className="text-xs text-[#ff5722] hover:text-[#ff5722]/80 transition-colors"
+                className="text-xs text-[#030568] hover:text-[#030568]/80 transition-colors"
               >
                 × Limpiar filtros
               </button>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Buscar:</label>
                 <input
                   type="text"
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   placeholder="Número de corte"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
                 <select
                   value={filters.moduleSubjectId}
                   onChange={(e) => handleFilterChange('moduleSubjectId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todas</option>
                   {moduleSubjects
@@ -234,11 +234,11 @@ export default function Cuts() {
                 </select>
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estado:</label>
                 <select
                   value={filters.state}
                   onChange={(e) => handleFilterChange('state', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="active">Activos</option>
                   <option value="deleted">Eliminados</option>
@@ -255,18 +255,18 @@ export default function Cuts() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
               {editingId ? 'Editar Corte' : 'Crear Nuevo Corte'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
                 <select
                   value={formData.moduleSubjectId}
                   onChange={(e) => setFormData({ ...formData, moduleSubjectId: e.target.value })}
                   required
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Seleccione una materia módulo</option>
                   {moduleSubjects
@@ -282,7 +282,7 @@ export default function Cuts() {
                 </select>
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Número de Corte:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Número de Corte:</label>
                 <input
                   type="number"
                   min="1"
@@ -290,13 +290,13 @@ export default function Cuts() {
                   value={formData.cutNumber}
                   onChange={(e) => setFormData({ ...formData, cutNumber: parseInt(e.target.value) || 1 })}
                   required
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
                 >
                   {editingId ? 'Actualizar' : 'Crear'} Corte
                 </button>
@@ -304,7 +304,7 @@ export default function Cuts() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                    className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors"
                   >
                     Cancelar Edición
                   </button>
@@ -315,17 +315,17 @@ export default function Cuts() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Materia
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Número de Corte
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Acciones
                 </th>
               </tr>
@@ -345,10 +345,10 @@ export default function Cuts() {
                 </tr>
               ) : (
                 cuts.map((cut) => (
-                  <tr key={cut.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">{getSubjectName(cut.moduleSubjectId)}</td>
+                  <tr key={cut.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">{getSubjectName(cut.moduleSubjectId)}</td>
                     <td className="px-6 py-4 text-sm">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#ff5722]/20 text-[#ff5722] border border-[#ff5722]/30">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#030568]/20 text-[#030568] border border-[#030568]/30">
                         Corte {cut.cutNumber}
                       </span>
                     </td>
@@ -383,10 +383,10 @@ export default function Cuts() {
 
         {/* Paginación */}
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="text-white font-medium">{totalItems}</span> resultados
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="text-gray-900 font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+            <span className="text-gray-900 font-medium">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="text-gray-900 font-medium">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -394,15 +394,15 @@ export default function Cuts() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               ← Anterior
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span>
+            <span className="px-4 py-2 text-sm text-gray-600">
+              Página <span className="text-gray-900">{currentPage}</span> de <span className="text-gray-900">{totalPages}</span>
             </span>
 
             <button
@@ -410,8 +410,8 @@ export default function Cuts() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               Siguiente →

@@ -217,8 +217,8 @@ export default function EvaluationResults() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando resultados...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando resultados...</div>
       </div>
     );
   }
@@ -226,7 +226,7 @@ export default function EvaluationResults() {
   const filteredSessions = getFilteredSessions();
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -235,16 +235,16 @@ export default function EvaluationResults() {
             backgroundImage: `url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Módulo de Evaluación
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             RESULTADOS DE EVALUACIONES
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Consulta y analiza los resultados de las evaluaciones completadas
           </p>
         </div>
@@ -253,9 +253,9 @@ export default function EvaluationResults() {
       <div className="max-w-6xl mx-auto">
         {/* Filters Section */}
         <div className="mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros de Búsqueda</h2>
+              <h2 className="text-xs tracking-widest uppercase text-gray-600">Filtros de Búsqueda</h2>
               {(filterProfessor || filterSubject || filterModuleSubject || filterPeriod || filterCut || filterStatus || searchStudent) && (
                 <button
                   onClick={() => {
@@ -268,7 +268,7 @@ export default function EvaluationResults() {
                     setSearchStudent('');
                     setCurrentPage(1); // Reset to first page when clearing filters
                   }}
-                  className="text-xs text-[#ff5722] hover:text-[#ff5722]/80 transition-colors"
+                  className="text-xs text-[#030568] hover:text-[#030568]/80 transition-colors"
                 >
                   × Limpiar filtros
                 </button>
@@ -276,14 +276,14 @@ export default function EvaluationResults() {
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Profesor:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Profesor:</label>
                 <select
                   value={filterProfessor}
                   onChange={(e) => {
                     setFilterProfessor(e.target.value);
                     setCurrentPage(1); // Reset to first page when filter changes
                   }}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos los profesores</option>
                   {professors.filter(p => !p.isDeleted).map(p => (
@@ -293,11 +293,11 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Materia Módulo:</label>
                 <select
                   value={filterModuleSubject}
                   onChange={(e) => setFilterModuleSubject(e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todas las materias módulo</option>
                   {moduleSubjects
@@ -311,14 +311,14 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Periodo:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Periodo:</label>
                 <select
                   value={filterPeriod}
                   onChange={(e) => {
                     setFilterPeriod(e.target.value);
                     setCurrentPage(1); // Reset to first page when filter changes
                   }}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos los periodos</option>
                   {periods.filter(p => !p.isDeleted).map(p => (
@@ -328,14 +328,14 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Corte:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Corte:</label>
                 <select
                   value={filterCut}
                   onChange={(e) => {
                     setFilterCut(e.target.value);
                     setCurrentPage(1); // Reset to first page when filter changes
                   }}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos los cortes</option>
                   {cuts.filter(c => !c.isDeleted).map(c => (
@@ -345,14 +345,14 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estado:</label>
                 <select
                   value={filterStatus}
                   onChange={(e) => {
                     setFilterStatus(e.target.value);
                     setCurrentPage(1); // Reset to first page when filter changes
                   }}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos los estados</option>
                   <option value="PENDING">Pendiente</option>
@@ -363,7 +363,7 @@ export default function EvaluationResults() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar Estudiante:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Buscar Estudiante:</label>
                 <input
                   type="text"
                   value={searchStudent}
@@ -372,7 +372,7 @@ export default function EvaluationResults() {
                     setCurrentPage(1); // Reset to first page when filter changes
                   }}
                   placeholder="Nombre o documento..."
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
             </div>
@@ -381,45 +381,45 @@ export default function EvaluationResults() {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
-            <div className="text-4xl font-bold text-[#ff5722] mb-2">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm text-center">
+            <div className="text-4xl font-bold text-[#030568] mb-2">
               {filteredSessions.length}
             </div>
-            <div className="text-xs tracking-wide uppercase text-gray-400">Evaluaciones Completadas</div>
+            <div className="text-xs tracking-wide uppercase text-gray-600">Evaluaciones Completadas</div>
           </div>
 
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 text-center">
-            <div className="text-4xl font-bold text-[#ff5722] mb-2">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm text-center">
+            <div className="text-4xl font-bold text-[#030568] mb-2">
               {new Set(filteredSessions.map(s => s.professorId)).size}
             </div>
-            <div className="text-xs tracking-wide uppercase text-gray-400">Profesores Evaluados</div>
+            <div className="text-xs tracking-wide uppercase text-gray-600">Profesores Evaluados</div>
           </div>
         </div>
 
         {/* Results Table */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Estudiante
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Profesor
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Materia Módulo
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Periodo
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Corte
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Fecha
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                   Acciones
                 </th>
               </tr>
@@ -433,17 +433,17 @@ export default function EvaluationResults() {
                 </tr>
               ) : (
                 filteredSessions.map(session => (
-                  <tr key={session.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">{getName(session.studentId, students)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{getName(session.professorId, professors)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{getModuleSubjectName((session as any).moduleSubjectId)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">Periodo {periods.find(p => p.id === session.periodId)?.periodNumber || 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">Corte {cuts.find(c => c.id === session.cutId)?.cutNumber || 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{session.completedAt ? new Date(session.completedAt).toLocaleDateString() : session.registeredAt ? new Date(session.registeredAt).toLocaleDateString() : 'N/A'}</td>
+                  <tr key={session.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">{getName(session.studentId, students)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{getName(session.professorId, professors)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{getModuleSubjectName((session as any).moduleSubjectId)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">Periodo {periods.find(p => p.id === session.periodId)?.periodNumber || 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">Corte {cuts.find(c => c.id === session.cutId)?.cutNumber || 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{session.completedAt ? new Date(session.completedAt).toLocaleDateString() : session.registeredAt ? new Date(session.registeredAt).toLocaleDateString() : 'N/A'}</td>
                     <td className="px-6 py-4 text-sm">
                       <button
                         onClick={() => setSelectedEvaluation(getEvaluationDetail(session.id))}
-                        className="text-[#ff5722] hover:text-[#ff5722]/80 transition-colors inline-flex items-center gap-1"
+                        className="text-[#030568] hover:text-[#030568]/80 transition-colors inline-flex items-center gap-1"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -461,10 +461,10 @@ export default function EvaluationResults() {
 
         {/* Paginación */}
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="text-white font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-            <span className="text-white font-medium">{Math.min(currentPage * itemsPerPage, filteredSessions.length)}</span> de{' '}
-            <span className="text-white font-medium">{filteredSessions.length}</span> resultados
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="text-gray-900 font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+            <span className="text-gray-900 font-medium">{Math.min(currentPage * itemsPerPage, filteredSessions.length)}</span> de{' '}
+            <span className="text-gray-900 font-medium">{filteredSessions.length}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -472,15 +472,15 @@ export default function EvaluationResults() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               ← Anterior
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white">{currentPage}</span> de <span className="text-white">{Math.ceil(filteredSessions.length / itemsPerPage)}</span>
+            <span className="px-4 py-2 text-sm text-gray-600">
+              Página <span className="text-gray-900">{currentPage}</span> de <span className="text-gray-900">{Math.ceil(filteredSessions.length / itemsPerPage)}</span>
             </span>
 
             <button
@@ -488,8 +488,8 @@ export default function EvaluationResults() {
               disabled={currentPage === Math.ceil(filteredSessions.length / itemsPerPage) || filteredSessions.length === 0}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === Math.ceil(filteredSessions.length / itemsPerPage) || filteredSessions.length === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#111111] text-white border border-gray-800 hover:border-[#ff5722]'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-gray-900 border border-gray-200 hover:border-[#030568]'
               }`}
             >
               Siguiente →
@@ -508,55 +508,55 @@ export default function EvaluationResults() {
             }
           }}
         >
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 max-w-3xl w-full max-h-[90vh] overflow-auto">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm max-w-3xl w-full max-h-[90vh] overflow-auto">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-medium text-white">Detalle de Evaluación</h2>
+              <h2 className="text-xl font-medium text-gray-900">Detalle de Evaluación</h2>
               <button
                 onClick={() => setSelectedEvaluation(null)}
-                className="text-gray-400 hover:text-white text-2xl transition-colors"
+                className="text-gray-600 hover:text-gray-900 text-2xl transition-colors"
               >×</button>
             </div>
 
             {/* Info Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Estudiante</div>
-                <div className="font-medium text-white">{selectedEvaluation.student?.fullName || 'N/A'}</div>
+              <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Estudiante</div>
+                <div className="font-medium text-gray-900">{selectedEvaluation.student?.fullName || 'N/A'}</div>
               </div>
-              <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Profesor</div>
-                <div className="font-medium text-white">{selectedEvaluation.professor?.fullName || 'N/A'}</div>
+              <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Profesor</div>
+                <div className="font-medium text-gray-900">{selectedEvaluation.professor?.fullName || 'N/A'}</div>
               </div>
-              <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Materia Módulo</div>
-                <div className="font-medium text-white">{selectedEvaluation.moduleSubject ?
+              <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Materia Módulo</div>
+                <div className="font-medium text-gray-900">{selectedEvaluation.moduleSubject ?
                   `${selectedEvaluation.moduleSubject.subjectName || `Materia ${selectedEvaluation.moduleSubject.subjectNumber}`} - Módulo ${selectedEvaluation.module?.moduleNumber || 'N/A'}, Materia #${selectedEvaluation.moduleSubject.subjectNumber}`
                   : getModuleSubjectName((selectedEvaluation.session as any).moduleSubjectId)}</div>
               </div>
-              <div className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                <div className="text-xs tracking-wide uppercase text-gray-400 mb-1">Corte</div>
-                <div className="font-medium text-white">Corte {selectedEvaluation.cut?.cutNumber || 'N/A'}</div>
+              <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                <div className="text-xs tracking-wide uppercase text-gray-600 mb-1">Corte</div>
+                <div className="font-medium text-gray-900">Corte {selectedEvaluation.cut?.cutNumber || 'N/A'}</div>
               </div>
             </div>
 
             {/* Base Questions Answers */}
-            <h3 className="text-lg font-medium text-white mb-4">Preguntas Base</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Preguntas base</h3>
             <div className="mb-6 space-y-3">
               {selectedEvaluation.baseAnswers.map((answer, idx) => (
-                <div key={answer.id} className="p-4 bg-[#0a0a0a] border border-gray-800 rounded-lg">
-                  <div className="font-medium text-white mb-3">
+                <div key={answer.id} className="p-4 bg-white border border-gray-200 rounded-lg">
+                  <div className="font-medium text-gray-900 mb-3">
                     {idx + 1}. {answer.question?.statement || 'Pregunta no encontrada'}
                   </div>
                   {answer.score !== null && (
-                    <div className="p-3 bg-[#111111] rounded text-sm mb-2">
-                      <span className="text-gray-400">Calificación:</span>{' '}
-                      <span className="text-[#ff5722] font-medium">{answer.score}/5</span>
+                    <div className="p-3 bg-white rounded text-sm mb-2">
+                      <span className="text-gray-600">Calificación:</span>{' '}
+                      <span className="text-[#030568] font-medium">{answer.score}/5</span>
                     </div>
                   )}
                   {answer.studentAnswer && (
-                    <div className="p-3 bg-[#111111] rounded text-sm mb-2">
-                      <span className="text-gray-400">Respuesta:</span>{' '}
-                      <span className="text-white">{answer.studentAnswer}</span>
+                    <div className="p-3 bg-white rounded text-sm mb-2">
+                      <span className="text-gray-600">Respuesta:</span>{' '}
+                      <span className="text-gray-900">{answer.studentAnswer}</span>
                     </div>
                   )}
                   {answer.question?.category && (
@@ -571,16 +571,16 @@ export default function EvaluationResults() {
             {/* Custom Questions Answers */}
             {selectedEvaluation.customAnswers.length > 0 && (
               <>
-                <h3 className="text-lg font-medium text-white mb-4">Preguntas Personalizadas (Generadas por IA)</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Preguntas Personalizadas (Generadas por IA)</h3>
                 <div className="mb-6 space-y-3">
                   {selectedEvaluation.customAnswers.map((answer, idx) => (
-                    <div key={answer.id} className="p-4 bg-[#ff5722]/10 border border-[#ff5722]/20 rounded-lg">
-                      <div className="font-medium text-white mb-3">
+                    <div key={answer.id} className="p-4 bg-[#030568]/10 border border-[#030568]/20 rounded-lg">
+                      <div className="font-medium text-gray-900 mb-3">
                         {idx + 1}. {answer.question?.statementCustom || 'Pregunta no encontrada'}
                       </div>
-                      <div className="p-3 bg-[#111111] rounded text-sm">
-                        <span className="text-gray-400">Respuesta:</span>{' '}
-                        <span className="text-white">{answer.studentAnswer}</span>
+                      <div className="p-3 bg-white rounded text-sm">
+                        <span className="text-gray-600">Respuesta:</span>{' '}
+                        <span className="text-gray-900">{answer.studentAnswer}</span>
                       </div>
                     </div>
                   ))}
@@ -591,9 +591,9 @@ export default function EvaluationResults() {
             {/* Summary Section */}
             {selectedEvaluation.session.summary && (
               <div className="mb-6">
-                <h3 className="text-lg font-medium text-white mb-4">Resumen de Evaluación</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Resumen de Evaluación</h3>
                 <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                  <p className="text-gray-300 whitespace-pre-wrap text-sm">{selectedEvaluation.session.summary}</p>
+                  <p className="text-gray-600 whitespace-pre-wrap text-sm">{selectedEvaluation.session.summary}</p>
                 </div>
               </div>
             )}
@@ -601,7 +601,7 @@ export default function EvaluationResults() {
             <div className="mt-6 text-right">
               <button
                 onClick={() => setSelectedEvaluation(null)}
-                className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
+                className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors"
               >
                 Cerrar
               </button>

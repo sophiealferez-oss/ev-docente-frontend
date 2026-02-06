@@ -19,6 +19,7 @@ export interface Professor {
   shiftId: string | null;
   fullName: string | null;
   document: string | null;
+  email: string | null;
   isDeleted: boolean;
 }
 
@@ -233,6 +234,7 @@ export interface CreateProfessorRequest {
   shiftId: string;
   fullName: string;
   document: string;
+  email: string;
 }
 
 export interface UpdateProfessorRequest {
@@ -240,6 +242,7 @@ export interface UpdateProfessorRequest {
   shiftId: string;
   fullName: string;
   document: string;
+  email: string;
 }
 
 export interface CreateProgramRequest {

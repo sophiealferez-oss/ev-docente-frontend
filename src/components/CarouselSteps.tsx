@@ -38,9 +38,9 @@ const CarouselSteps: React.FC<CarouselStepsProps> = ({ steps }) => {
             style={{ display: index === currentIndex ? 'flex' : 'none' }}
           >
             <div className="text-center p-8 max-w-2xl">
-              <div className="text-[#ff5722] text-3xl font-bold mb-4">Paso {step.step}</div>
-              <h3 className="font-display text-2xl md:text-3xl text-white mb-4">{step.title}</h3>
-              <p className="text-gray-300 text-base md:text-lg">{step.desc}</p>
+              <div className="text-[#030568] text-3xl font-bold mb-4">Paso {step.step}</div>
+              <h3 className="font-display text-2xl md:text-3xl text-gray-900 mb-4">{step.title}</h3>
+              <p className="text-gray-600 text-base md:text-lg">{step.desc}</p>
             </div>
           </div>
         ))}
@@ -53,7 +53,7 @@ const CarouselSteps: React.FC<CarouselStepsProps> = ({ steps }) => {
             key={index}
             onClick={() => goToSlide(index)}
             className={`w-3 h-3 rounded-full transition-colors ${
-              index === currentIndex ? 'bg-[#ff5722]' : 'bg-gray-600'
+              index === currentIndex ? 'bg-[#030568]' : 'bg-gray-600'
             }`}
             aria-label={`Ir al paso ${index + 1}`}
           />
@@ -63,7 +63,7 @@ const CarouselSteps: React.FC<CarouselStepsProps> = ({ steps }) => {
       {/* Controles de navegación */}
       <button
         onClick={() => setCurrentIndex((prev) => (prev - 1 + steps.length) % steps.length)}
-        className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full z-20 transition-colors"
+        className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/40 text-gray-900 p-2 rounded-full z-20 transition-colors"
         aria-label="Anterior"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -72,7 +72,7 @@ const CarouselSteps: React.FC<CarouselStepsProps> = ({ steps }) => {
       </button>
       <button
         onClick={() => setCurrentIndex((prev) => (prev + 1) % steps.length)}
-        className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full z-20 transition-colors"
+        className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/40 text-gray-900 p-2 rounded-full z-20 transition-colors"
         aria-label="Siguiente"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -1,1 +1,32 @@
 @import "tailwindcss";
+
+/* Universitaria de Colombia - Identidad institucional */
+@theme {
+  --color-primary: #030568;
+  --color-primary-light: #0a0f8f;
+  --color-accent: #facc15;
+  --color-accent-dark: #d4a70a;
+}
+
+/* Base styles */
+body {
+  background-color: #ffffff;
+  color: #111827;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Cards with subtle shadow on white bg */
+.card-shadow {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+/* Selection color matching brand */
+::selection {
+  background-color: #030568;
+  color: #ffffff;
+}

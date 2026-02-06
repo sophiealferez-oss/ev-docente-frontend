@@ -155,14 +155,14 @@ export default function ShiftSchedules() {
 
   if (loading && schedules.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando horarios...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando horarios...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -171,23 +171,23 @@ export default function ShiftSchedules() {
             backgroundImage: `url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Programación Académica
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             HORARIOS POR JORNADA
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administra los horarios y evaluaciones programadas por jornada
           </p>
 
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>+</span> Crear Nuevo Horario
             </button>
@@ -205,20 +205,20 @@ export default function ShiftSchedules() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
               {editingId ? 'Editar Horario' : 'Nuevo Horario'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Jornada:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Jornada:</label>
                   <select
                     value={formData.shiftId}
                     onChange={(e) => setFormData({ ...formData, shiftId: e.target.value })}
                     required
                     disabled={!!editingId}
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">Seleccione una jornada</option>
                     {shifts.map((shift) => (
@@ -230,11 +230,11 @@ export default function ShiftSchedules() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Corte Académico:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Corte Académico:</label>
                   <select
                     value={formData.cutId ?? ''}
                     onChange={(e) => setFormData({ ...formData, cutId: e.target.value })}
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   >
                     <option value="">Usar corte vigente</option>
                     {cuts.map((cut) => {
@@ -262,18 +262,18 @@ export default function ShiftSchedules() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Fecha Programada:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Fecha Programada:</label>
                   <input
                     type="date"
                     value={formData.scheduledDate}
                     onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Orden de Materia:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Orden de Materia:</label>
                   <input
                     type="number"
                     min="1"
@@ -281,7 +281,7 @@ export default function ShiftSchedules() {
                     value={formData.subjectOrder}
                     onChange={(e) => setFormData({ ...formData, subjectOrder: parseInt(e.target.value) || 1 })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                   <small className="text-gray-500 text-xs mt-1 block">
                     Solo valores 1 o 2 (cada módulo tiene 2 materias)
@@ -289,29 +289,29 @@ export default function ShiftSchedules() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Hora de Inicio:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Hora de Inicio:</label>
                   <input
                     type="time"
                     value={formData.classStartTime ? formData.classStartTime.substring(0, 5) : '08:00'}
                     onChange={(e) => setFormData({ ...formData, classStartTime: e.target.value + ':00' })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Hora de Fin:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Hora de Fin:</label>
                   <input
                     type="time"
                     value={formData.classEndTime ? formData.classEndTime.substring(0, 5) : '10:00'}
                     onChange={(e) => setFormData({ ...formData, classEndTime: e.target.value + ':00' })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Minutos Antes de Clase:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Minutos Antes de Clase:</label>
                   <input
                     type="number"
                     min="5"
@@ -319,7 +319,7 @@ export default function ShiftSchedules() {
                     value={formData.evaluationSendMinutesBefore || 10}
                     onChange={(e) => setFormData({ ...formData, evaluationSendMinutesBefore: parseInt(e.target.value) || 10 })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                   <small className="text-gray-500 text-xs mt-1 block">
                     Para enviar evaluación (entre 5 y 10 minutos)
@@ -330,14 +330,14 @@ export default function ShiftSchedules() {
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   {editingId ? 'Actualizar' : 'Crear'}
                 </button>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -347,21 +347,21 @@ export default function ShiftSchedules() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full">
               <thead>
-                <tr className="border-b border-gray-800">
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Jornada</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Corte</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Orden</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Inicio</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fin</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Estado</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cierre</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Min. Antes</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+                <tr className="border-b border-gray-200">
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Jornada</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Corte</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Orden</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Fecha</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Inicio</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Fin</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Estado</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Cierre</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Min. Antes</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -373,9 +373,9 @@ export default function ShiftSchedules() {
                   </tr>
                 ) : (
                   schedules.map((schedule) => (
-                    <tr key={schedule.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                      <td className="px-6 py-4 text-sm text-white">{schedule.shiftName}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                    <tr key={schedule.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                      <td className="px-6 py-4 text-sm text-gray-900">{schedule.shiftName}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">
                         {(() => {
                           const cut = cuts.find(c => c.id === schedule.cutId);
                           if (!cut) {
@@ -395,16 +395,16 @@ export default function ShiftSchedules() {
                           return subjectName;
                         })()}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{schedule.subjectOrder}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                      <td className="px-6 py-4 text-sm text-gray-600">{schedule.subjectOrder}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">
                         {(() => {
                           if (!schedule.scheduledDate) return '—';
                           const [year, month, day] = schedule.scheduledDate.split('-');
                           return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).toLocaleDateString();
                         })()}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{schedule.classStartTime ? schedule.classStartTime.substring(0, 5) : '—'}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{schedule.classEndTime ? schedule.classEndTime.substring(0, 5) : '—'}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{schedule.classStartTime ? schedule.classStartTime.substring(0, 5) : '—'}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{schedule.classEndTime ? schedule.classEndTime.substring(0, 5) : '—'}</td>
                       <td className="px-6 py-4 text-sm">
                         <span className={`px-2.5 py-1 inline-flex text-xs font-medium rounded-full ${
                           schedule.isClosed
@@ -414,10 +414,10 @@ export default function ShiftSchedules() {
                           {schedule.isClosed ? 'Cerrado' : 'Abierto'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                      <td className="px-6 py-4 text-sm text-gray-600">
                         {schedule.closedAt ? new Date(schedule.closedAt).toLocaleString() : '—'}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{schedule.evaluationSendMinutesBefore}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{schedule.evaluationSendMinutesBefore}</td>
                       <td className="px-6 py-4 text-sm">
                         <div className="flex gap-3">
                           <button
@@ -452,10 +452,10 @@ export default function ShiftSchedules() {
         </div>
 
         {/* Paginación */}
-        <div className="mt-6 flex items-center justify-between bg-[#111111] border border-gray-800 rounded-lg p-4">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="font-medium text-white">{totalItems}</span> resultados
+        <div className="mt-6 flex items-center justify-between bg-white border border-gray-200 rounded-lg p-4">
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="font-medium text-gray-900">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-gray-900">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-gray-900">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -463,15 +463,15 @@ export default function ShiftSchedules() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Anterior
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            <span className="px-4 py-2 text-sm text-gray-600">
+              Página <span className="text-gray-900 font-medium">{currentPage}</span> de <span className="text-gray-900 font-medium">{totalPages}</span>
             </span>
 
             <button
@@ -479,8 +479,8 @@ export default function ShiftSchedules() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Siguiente

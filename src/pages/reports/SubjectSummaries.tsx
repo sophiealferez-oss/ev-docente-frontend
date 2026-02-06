@@ -51,14 +51,14 @@ export default function SubjectSummaries() {
 
   if (loading && subjectSummaries.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando resúmenes...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando resúmenes...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -67,16 +67,16 @@ export default function SubjectSummaries() {
             backgroundImage: `url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Análisis Académico
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             RESÚMENES DE ASIGNATURA
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Consulta los resúmenes finales generados para cada asignatura y profesor
           </p>
         </div>
@@ -91,15 +91,15 @@ export default function SubjectSummaries() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Asignatura</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Profesor</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Resumen Final</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tokens</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha</th>
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Asignatura</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Profesor</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Resumen Final</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tokens</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Fecha</th>
               </tr>
             </thead>
             <tbody>
@@ -117,26 +117,26 @@ export default function SubjectSummaries() {
                 </tr>
               ) : (
                 subjectSummaries.map((summary) => (
-                  <tr key={summary.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">
+                  <tr key={summary.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">
                       {summary.subject?.name || summary.subjectId.substring(0, 8)}
                     </td>
-                    <td className="px-6 py-4 text-sm text-white">
+                    <td className="px-6 py-4 text-sm text-gray-900">
                       {summary.professor?.fullName || summary.professorId.substring(0, 8)}
                     </td>
                     <td
-                      className="px-6 py-4 text-sm text-gray-400 max-w-xs truncate cursor-pointer hover:text-[#ff5722] transition-colors"
+                      className="px-6 py-4 text-sm text-gray-600 max-w-xs truncate cursor-pointer hover:text-[#030568] transition-colors"
                       title={summary.finalSummary}
                       onClick={() => handleSummaryClick(summary)}
                     >
                       {summary.finalSummary}
                     </td>
-                    <td className="px-6 py-4 text-sm text-white">
+                    <td className="px-6 py-4 text-sm text-gray-900">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-900/30 text-blue-400">
                         {summary.totalTokens}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-gray-600">
                       {new Date(summary.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
@@ -148,9 +148,9 @@ export default function SubjectSummaries() {
 
         {/* Paginación */}
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="font-medium text-white">{totalItems}</span> resultados
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="font-medium text-gray-900">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-gray-900">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-gray-900">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -158,15 +158,15 @@ export default function SubjectSummaries() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Anterior
             </button>
 
-            <span className="px-4 py-2 text-gray-400">
-              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            <span className="px-4 py-2 text-gray-600">
+              Página <span className="text-gray-900 font-medium">{currentPage}</span> de <span className="text-gray-900 font-medium">{totalPages}</span>
             </span>
 
             <button
@@ -174,8 +174,8 @@ export default function SubjectSummaries() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Siguiente
@@ -192,29 +192,29 @@ export default function SubjectSummaries() {
       >
         <div className="space-y-4">
           <div>
-            <h4 className="font-medium text-gray-400 text-xs tracking-wide uppercase mb-2">Profesor</h4>
-            <p className="text-white">{selectedSummary?.professor?.fullName || selectedSummary?.professorId.substring(0, 8)}</p>
+            <h4 className="font-medium text-gray-600 text-xs tracking-wide uppercase mb-2">Profesor</h4>
+            <p className="text-gray-900">{selectedSummary?.professor?.fullName || selectedSummary?.professorId.substring(0, 8)}</p>
           </div>
           <div>
-            <h4 className="font-medium text-gray-400 text-xs tracking-wide uppercase mb-2">Asignatura</h4>
-            <p className="text-white">{selectedSummary?.subject?.name || selectedSummary?.subjectId.substring(0, 8)}</p>
+            <h4 className="font-medium text-gray-600 text-xs tracking-wide uppercase mb-2">Asignatura</h4>
+            <p className="text-gray-900">{selectedSummary?.subject?.name || selectedSummary?.subjectId.substring(0, 8)}</p>
           </div>
           <div>
-            <h4 className="font-medium text-gray-400 text-xs tracking-wide uppercase mb-2">Resumen Completo</h4>
-            <div className="bg-[#0a0a0a] border border-gray-800 p-4 rounded-lg mt-1 whitespace-pre-wrap text-gray-300 max-h-96 overflow-y-auto">
+            <h4 className="font-medium text-gray-600 text-xs tracking-wide uppercase mb-2">Resumen Completo</h4>
+            <div className="bg-white border border-gray-200 p-4 rounded-lg mt-1 whitespace-pre-wrap text-gray-600 max-h-96 overflow-y-auto">
               {selectedSummary?.finalSummary}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <h4 className="font-medium text-gray-400 text-xs tracking-wide uppercase mb-2">Tokens</h4>
+              <h4 className="font-medium text-gray-600 text-xs tracking-wide uppercase mb-2">Tokens</h4>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-900/30 text-blue-400">
                 {selectedSummary?.totalTokens}
               </span>
             </div>
             <div>
-              <h4 className="font-medium text-gray-400 text-xs tracking-wide uppercase mb-2">Fecha</h4>
-              <p className="text-white">{new Date(selectedSummary?.createdAt || '').toLocaleString()}</p>
+              <h4 className="font-medium text-gray-600 text-xs tracking-wide uppercase mb-2">Fecha</h4>
+              <p className="text-gray-900">{new Date(selectedSummary?.createdAt || '').toLocaleString()}</p>
             </div>
           </div>
         </div>

@@ -70,14 +70,14 @@ export default function Shifts() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando jornadas...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando jornadas...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -86,23 +86,23 @@ export default function Shifts() {
             backgroundImage: `url('https://images.unsplash.com/photo-1501139083538-0139583c060f?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Configuración del Sistema
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             GESTIÓN DE JORNADAS
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administra las jornadas académicas del sistema
           </p>
 
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>+</span> Nueva Jornada
             </button>
@@ -120,13 +120,13 @@ export default function Shifts() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
               {editingId ? 'Editar Jornada' : 'Nueva Jornada'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">
                   Nombre de la Jornada:
                 </label>
                 <input
@@ -135,21 +135,21 @@ export default function Shifts() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
                   placeholder="Ej: Mañana, Tarde, Noche"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
 
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   {editingId ? 'Actualizar' : 'Crear'} Jornada
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -159,12 +159,12 @@ export default function Shifts() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Nombre</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -176,8 +176,8 @@ export default function Shifts() {
                 </tr>
               ) : (
                 shifts.filter((shift) => !shift.isDeleted).map((shift) => (
-                  <tr key={shift.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">{shift.name}</td>
+                  <tr key={shift.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">{shift.name}</td>
                     <td className="px-6 py-4 text-sm">
                       <div className="flex gap-3">
                         <button

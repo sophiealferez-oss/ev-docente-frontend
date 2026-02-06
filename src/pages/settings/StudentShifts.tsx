@@ -120,14 +120,14 @@ export default function StudentShifts() {
 
   if (loading && studentShifts.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando relaciones...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando relaciones...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -136,23 +136,23 @@ export default function StudentShifts() {
             backgroundImage: `url('https://www.shutterstock.com/image-photo/high-school-graduates-silhouetted-sunset-260nw-2605092973.jpg')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Configuración del Sistema
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
-            ESTUDIANTES - JORNADAS
+            ESTUDIANTES POR JORNADA
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administra las relaciones entre estudiantes y jornadas académicas
           </p>
 
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>+</span> Nueva Relación
             </button>
@@ -168,7 +168,7 @@ export default function StudentShifts() {
             <p className="text-sm">{error}</p>
             <button
               onClick={fetchData}
-              className="mt-3 bg-red-800 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer"
+              className="mt-3 bg-red-800 hover:bg-red-700 text-gray-900 font-medium py-2 px-4 rounded-lg transition-colors cursor-pointer"
             >
               Reintentar
             </button>
@@ -177,34 +177,34 @@ export default function StudentShifts() {
 
         {/* Filtros */}
         <div className="mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-medium text-white">Filtros</h2>
+              <h2 className="text-lg font-medium text-gray-900">Filtros</h2>
               <button
                 type="button"
                 onClick={() => setFilters({ ...filterDefaults })}
-                className="text-sm text-[#ff5722] hover:text-[#ff5722]/80 transition-colors cursor-pointer"
+                className="text-sm text-[#030568] hover:text-[#030568]/80 transition-colors cursor-pointer"
               >
                 Limpiar filtros
               </button>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Buscar:</label>
                 <input
                   type="text"
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   placeholder="Buscar por ID"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estudiante:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estudiante:</label>
                 <select
                   value={filters.studentId}
                   onChange={(e) => handleFilterChange('studentId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos</option>
                   {students
@@ -217,11 +217,11 @@ export default function StudentShifts() {
                 </select>
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Jornada:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Jornada:</label>
                 <select
                   value={filters.shiftId}
                   onChange={(e) => handleFilterChange('shiftId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todas</option>
                   {shifts
@@ -243,16 +243,16 @@ export default function StudentShifts() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">Nueva Relación Estudiante-Jornada</h2>
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">Nueva Relación Estudiante-Jornada</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estudiante:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estudiante:</label>
                 <select
                   value={formData.studentId}
                   onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
                   required
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Seleccione un estudiante</option>
                   {students
@@ -265,12 +265,12 @@ export default function StudentShifts() {
                 </select>
               </div>
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Jornada:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Jornada:</label>
                 <select
                   value={formData.shiftId}
                   onChange={(e) => setFormData({ ...formData, shiftId: e.target.value })}
                   required
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Seleccione una jornada</option>
                   {shifts
@@ -289,13 +289,13 @@ export default function StudentShifts() {
                     e.preventDefault();
                     handleSubmit(e);
                   }}
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Crear Relación
                 </button>
                 <button
                   onClick={() => setShowForm(false)}
-                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -305,16 +305,16 @@ export default function StudentShifts() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full">
               <thead>
-                <tr className="border-b border-gray-800">
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">ID Relación</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">ID Estudiante</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre Estudiante</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">ID Jornada</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre Jornada</th>
+                <tr className="border-b border-gray-200">
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">ID Relación</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">ID Estudiante</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Nombre Estudiante</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">ID Jornada</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Nombre Jornada</th>
                 </tr>
               </thead>
               <tbody>
@@ -342,12 +342,12 @@ export default function StudentShifts() {
                     );
 
                     return (
-                      <tr key={studentShift.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                        <td className="px-6 py-4 text-sm text-white">{studentShift.id}</td>
-                        <td className="px-6 py-4 text-sm text-white">{student?.id || studentShift.studentId}</td>
-                        <td className="px-6 py-4 text-sm text-white">{student?.fullName || student?.document || 'Nombre no disponible'}</td>
-                        <td className="px-6 py-4 text-sm text-white">{shift?.id || studentShift.shiftId}</td>
-                        <td className="px-6 py-4 text-sm text-white">{shift?.name || 'Sin jornada'}</td>
+                      <tr key={studentShift.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                        <td className="px-6 py-4 text-sm text-gray-900">{studentShift.id}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{student?.id || studentShift.studentId}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{student?.fullName || student?.document || 'Nombre no disponible'}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{shift?.id || studentShift.shiftId}</td>
+                        <td className="px-6 py-4 text-sm text-gray-900">{shift?.name || 'Sin jornada'}</td>
                       </tr>
                     );
                   })
@@ -359,9 +359,9 @@ export default function StudentShifts() {
 
         {/* Paginación */}
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="font-medium text-white">{totalItems}</span> resultados
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="font-medium text-gray-900">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-gray-900">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-gray-900">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -369,15 +369,15 @@ export default function StudentShifts() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Anterior
             </button>
 
-            <span className="px-4 py-2 text-gray-400">
-              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            <span className="px-4 py-2 text-gray-600">
+              Página <span className="text-gray-900 font-medium">{currentPage}</span> de <span className="text-gray-900 font-medium">{totalPages}</span>
             </span>
 
             <button
@@ -385,8 +385,8 @@ export default function StudentShifts() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Siguiente

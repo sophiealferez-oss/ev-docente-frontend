@@ -130,14 +130,14 @@ export default function Periods() {
 
   if (loading && periods.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">Cargando periodos...</div>
+      <div className="min-h-screen bg-white pt-20 px-4">
+        <div className="max-w-6xl mx-auto text-center text-gray-600">Cargando periodos...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -146,23 +146,23 @@ export default function Periods() {
             backgroundImage: `url('https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Gestión Académica
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             PERIODOS ACADÉMICOS
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Administra los periodos académicos del sistema
           </p>
 
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-6 bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="mt-6 bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-6 rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>+</span> Nuevo Periodo
             </button>
@@ -173,35 +173,35 @@ export default function Periods() {
       <div className="max-w-6xl mx-auto">
         {/* Filtros */}
         <div className="mb-8">
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xs tracking-widest uppercase text-gray-400">Filtros</h2>
+              <h2 className="text-xs tracking-widest uppercase text-gray-600">Filtros</h2>
               <button
                 type="button"
                 onClick={() => setFilters({ ...filterDefaults })}
-                className="text-xs text-[#ff5722] hover:text-[#ff5722]/80 transition-colors cursor-pointer"
+                className="text-xs text-[#030568] hover:text-[#030568]/80 transition-colors cursor-pointer"
               >
                 × Limpiar filtros
               </button>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Buscar:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Buscar:</label>
                 <input
                   type="text"
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   placeholder="Número de periodo"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#030568] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Programa:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Programa:</label>
                 <select
                   value={filters.programId}
                   onChange={(e) => handleFilterChange('programId', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="">Todos</option>
                   {programs
@@ -215,11 +215,11 @@ export default function Periods() {
               </div>
 
               <div>
-                <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Estado:</label>
+                <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Estado:</label>
                 <select
                   value={filters.state}
                   onChange={(e) => handleFilterChange('state', e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                 >
                   <option value="active">Activos</option>
                   <option value="deleted">Eliminados</option>
@@ -239,19 +239,19 @@ export default function Periods() {
 
         {/* Formulario */}
         {showForm && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm mb-8">
+            <h2 className="text-xl font-medium text-gray-900 mb-6">
               {editingId ? 'Editar Periodo' : 'Nuevo Periodo'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Programa:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Programa:</label>
                   <select
                     value={formData.programId}
                     onChange={(e) => setFormData({ ...formData, programId: e.target.value })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   >
                     <option value="">Seleccione un programa</option>
                     {programs
@@ -265,7 +265,7 @@ export default function Periods() {
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-xs tracking-wide uppercase mb-2">Número de Periodo:</label>
+                  <label className="block text-gray-600 text-xs tracking-wide uppercase mb-2">Número de Periodo:</label>
                   <input
                     type="number"
                     min="1"
@@ -273,7 +273,7 @@ export default function Periods() {
                     value={formData.periodNumber}
                     onChange={(e) => setFormData({ ...formData, periodNumber: parseInt(e.target.value) || 1 })}
                     required
-                    className="w-full bg-[#0a0a0a] border border-gray-800 rounded-lg py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#ff5722] transition-colors"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2.5 px-4 text-gray-900 text-sm focus:outline-none focus:border-[#030568] transition-colors"
                   />
                 </div>
               </div>
@@ -281,14 +281,14 @@ export default function Periods() {
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   {editingId ? 'Actualizar' : 'Crear'} Periodo
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="bg-gray-700 hover:bg-gray-600 text-white font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
+                  className="bg-gray-700 hover:bg-gray-600 text-gray-900 font-medium py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -298,13 +298,13 @@ export default function Periods() {
         )}
 
         {/* Tabla */}
-        <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
           <table className="min-w-full">
             <thead>
-              <tr className="border-b border-gray-800">
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Programa</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Número de Periodo</th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              <tr className="border-b border-gray-200">
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Programa</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Número de Periodo</th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -322,9 +322,9 @@ export default function Periods() {
                 </tr>
               ) : (
                 periods.map((period) => (
-                  <tr key={period.id} className="border-b border-gray-800 hover:bg-[#1a1a1a] transition-colors">
-                    <td className="px-6 py-4 text-sm text-white">{getProgramName(period.programId)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400">Periodo {period.periodNumber}</td>
+                  <tr key={period.id} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <td className="px-6 py-4 text-sm text-gray-900">{getProgramName(period.programId)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">Periodo {period.periodNumber}</td>
                     <td className="px-6 py-4 text-sm">
                       <div className="flex gap-3">
                         <button
@@ -355,10 +355,10 @@ export default function Periods() {
         </div>
 
         {/* Paginación */}
-        <div className="mt-6 flex items-center justify-between bg-[#111111] border border-gray-800 rounded-lg p-4">
-          <div className="text-sm text-gray-400">
-            Mostrando <span className="font-medium text-white">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-white">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-            <span className="font-medium text-white">{totalItems}</span> resultados
+        <div className="mt-6 flex items-center justify-between bg-white border border-gray-200 rounded-lg p-4">
+          <div className="text-sm text-gray-600">
+            Mostrando <span className="font-medium text-gray-900">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-gray-900">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+            <span className="font-medium text-gray-900">{totalItems}</span> resultados
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -366,15 +366,15 @@ export default function Periods() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === 1
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Anterior
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-400">
-              Página <span className="text-white font-medium">{currentPage}</span> de <span className="text-white font-medium">{totalPages}</span>
+            <span className="px-4 py-2 text-sm text-gray-600">
+              Página <span className="text-gray-900 font-medium">{currentPage}</span> de <span className="text-gray-900 font-medium">{totalPages}</span>
             </span>
 
             <button
@@ -382,8 +382,8 @@ export default function Periods() {
               disabled={currentPage === totalPages || totalPages === 0}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 currentPage === totalPages || totalPages === 0
-                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                  : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
               }`}
             >
               Siguiente

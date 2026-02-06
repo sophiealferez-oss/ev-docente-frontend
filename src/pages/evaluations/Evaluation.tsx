@@ -378,8 +378,8 @@ export default function Evaluation() {
 
   if (!sessionId || !studentId) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-[#111111] border border-gray-800 rounded-lg p-6">
+      <div className="min-h-screen bg-white pt-20 px-4 flex items-center justify-center">
+        <div className="max-w-2xl w-full bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
           <div className="bg-red-900/20 border border-red-800 text-red-400 px-6 py-4 rounded-lg">
             <strong className="font-semibold">Error: </strong>
             <span>Sesión o estudiante no especificado</span>
@@ -391,10 +391,10 @@ export default function Evaluation() {
 
   if (loading && chatHistory.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-white pt-20 px-4 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-lg text-gray-400">Cargando evaluación...</p>
+          <div className="w-12 h-12 border-4 border-[#030568] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-lg text-gray-600">Cargando evaluación...</p>
         </div>
       </div>
     );
@@ -402,16 +402,16 @@ export default function Evaluation() {
 
   if (nextStep?.status === "COMPLETED") {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-[#111111] border border-gray-800 rounded-lg overflow-hidden">
-          <div className="bg-gradient-to-r from-[#ff5722] to-[#ff5722]/80 text-white p-6 flex justify-between items-center">
+      <div className="min-h-screen bg-white pt-20 px-4 flex items-center justify-center">
+        <div className="max-w-2xl w-full bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+          <div className="bg-gradient-to-r from-[#030568] to-[#030568]/80 text-gray-900 p-6 flex justify-between items-center">
             <h1 className="text-xl font-display tracking-wide">EVALUACIÓN DEL DOCENTE</h1>
-            <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium">
+            <span className="bg-green-500 text-gray-900 text-xs px-3 py-1 rounded-full font-medium">
               Completada
             </span>
           </div>
 
-          <div className="max-h-[60vh] overflow-y-auto p-6 bg-[#0a0a0a]">
+          <div className="max-h-[60vh] overflow-y-auto p-6 bg-white">
             {chatHistory.map((msg) => (
               <div
                 key={msg.id}
@@ -438,10 +438,10 @@ export default function Evaluation() {
                 )}
                 <div className={`inline-block max-w-[85%] p-4 rounded-lg ${
                   msg.type === 'question'
-                    ? 'bg-[#111111] border border-gray-800 text-white'
+                    ? 'bg-white border border-gray-200 text-gray-900'
                     : msg.type === 'answer'
-                    ? 'bg-[#ff5722] text-white'
-                    : 'bg-gray-800 text-gray-300'
+                    ? 'bg-[#030568] text-gray-900'
+                    : 'bg-gray-800 text-gray-600'
                 }`}>
                   <div className="whitespace-pre-wrap">{msg.content}</div>
                 </div>
@@ -457,10 +457,10 @@ export default function Evaluation() {
             </div>
           </div>
 
-          <div className="p-6 bg-[#111111] border-t border-gray-800 text-center">
+          <div className="p-6 bg-white border-t border-gray-200 text-center">
             <button
               onClick={() => navigate("/sessions")}
-              className="bg-[#ff5722] hover:bg-[#ff5722]/80 text-white font-medium py-3 px-8 rounded-lg transition-colors"
+              className="bg-[#030568] hover:bg-[#030568]/80 text-white font-medium py-3 px-8 rounded-lg transition-colors"
             >
               Volver a Sesiones
             </button>
@@ -471,16 +471,16 @@ export default function Evaluation() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-8 flex items-center justify-center">
-      <div className="w-full max-w-3xl h-[calc(100vh-8rem)] bg-[#111111] border border-gray-800 rounded-lg overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-[#ff5722] to-[#ff5722]/80 text-white px-6 py-4 flex justify-between items-center border-b border-gray-800">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-8 flex items-center justify-center">
+      <div className="w-full max-w-3xl h-[calc(100vh-8rem)] bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm flex flex-col">
+        <div className="bg-gradient-to-r from-[#030568] to-[#030568]/80 text-gray-900 px-6 py-4 flex justify-between items-center border-b border-gray-200">
           <h1 className="text-lg font-display tracking-wide">EVALUACIÓN DEL DOCENTE</h1>
           <div className="flex items-center gap-3">
-            <span className="bg-green-500 text-white text-xs px-3 py-1.5 rounded-full font-medium">
+            <span className="bg-green-500 text-gray-900 text-xs px-3 py-1.5 rounded-full font-medium">
               En Progreso
             </span>
             {nextStep?.questionType && (
-              <div className="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full font-medium">
+              <div className="bg-white/20 text-gray-900 text-xs px-3 py-1.5 rounded-full font-medium">
                 {nextStep.questionType === "Base" ? (
                   <span>Pregunta #{baseQuestionCount + 1}</span>
                 ) : (
@@ -491,7 +491,7 @@ export default function Evaluation() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 bg-[#0a0a0a]">
+        <div className="flex-1 overflow-y-auto p-6 bg-white">
           {chatHistory.map((msg) => (
             <div
               key={msg.id}
@@ -499,10 +499,10 @@ export default function Evaluation() {
             >
               <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                 msg.type === 'question'
-                  ? 'bg-[#111111] border border-gray-800 text-white'
+                  ? 'bg-white border border-gray-200 text-gray-900'
                   : msg.type === 'answer'
-                  ? 'bg-[#ff5722] text-white shadow-lg'
-                  : 'bg-gray-800 text-gray-300'
+                  ? 'bg-[#030568] text-gray-900 shadow-lg'
+                  : 'bg-gray-800 text-gray-600'
               }`}>
                 {msg.questionType && (
                   <div className="mb-2">
@@ -518,7 +518,7 @@ export default function Evaluation() {
                   </div>
                 )}
                 <div className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</div>
-                <div className={`text-[0.65rem] mt-2 ${msg.type === 'answer' ? 'text-white/70' : 'text-gray-500'}`}>
+                <div className={`text-[0.65rem] mt-2 ${msg.type === 'answer' ? 'text-gray-900/70' : 'text-gray-500'}`}>
                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
@@ -535,8 +535,8 @@ export default function Evaluation() {
 
           {processingAI && (
             <div className="flex justify-center my-4">
-              <div className="bg-gray-800 text-gray-300 text-sm p-4 rounded-lg max-w-[85%] flex items-center gap-3">
-                <div className="w-5 h-5 border-2 border-[#ff5722] border-t-transparent rounded-full animate-spin"></div>
+              <div className="bg-gray-800 text-gray-600 text-sm p-4 rounded-lg max-w-[85%] flex items-center gap-3">
+                <div className="w-5 h-5 border-2 border-[#030568] border-t-transparent rounded-full animate-spin"></div>
                 Procesando con IA...
               </div>
             </div>
@@ -545,12 +545,12 @@ export default function Evaluation() {
           <div ref={chatEndRef} />
         </div>
 
-        <div className="p-6 bg-[#111111] border-t border-gray-800">
+        <div className="p-6 bg-white border-t border-gray-200">
           {nextStep?.questionType === "Base" && (
             <form onSubmit={handleAnswerBaseQuestion} className="space-y-4">
               {nextStep.inputType === "text" ? (
                 <div className="space-y-3">
-                  <label className="block text-sm font-medium text-gray-400 uppercase tracking-wide">
+                  <label className="block text-sm font-medium text-gray-600 uppercase tracking-wide">
                     Tu respuesta:
                   </label>
                   <textarea
@@ -559,12 +559,12 @@ export default function Evaluation() {
                     placeholder="Escribe tu respuesta aquí (opcional)..."
                     rows={3}
                     disabled={submitting}
-                    className="w-full p-4 text-sm bg-[#0a0a0a] text-white border border-gray-800 rounded-lg focus:outline-none focus:border-[#ff5722] transition-colors resize-none placeholder-gray-600"
+                    className="w-full p-4 text-sm bg-white text-gray-900 border border-gray-200 rounded-lg focus:outline-none focus:border-[#030568] transition-colors resize-none placeholder-gray-400"
                   />
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="text-base font-medium text-white text-center">
+                  <div className="text-base font-medium text-gray-900 text-center">
                     {questionOptions.length > 0 ? 'Selecciona una opción:' : 'Califica del 1 al 5:'}
                   </div>
                   <div className="flex justify-center gap-3">
@@ -574,8 +574,8 @@ export default function Evaluation() {
                         type="button"
                         className={`w-16 h-16 rounded-full text-lg font-bold transition-all ${
                           baseScore === score
-                            ? 'bg-[#ff5722] text-white ring-4 ring-[#ff5722]/30 scale-110'
-                            : 'bg-[#0a0a0a] border border-gray-800 text-gray-400 hover:border-[#ff5722]/50 hover:text-white'
+                            ? 'bg-[#030568] text-gray-900 ring-4 ring-[#030568]/30 scale-110'
+                            : 'bg-white border border-gray-200 text-gray-600 hover:border-[#030568]/50 hover:text-gray-900'
                         } ${submitting ? 'opacity-50' : ''}`}
                         onClick={() => setBaseScore(score)}
                         disabled={submitting}
@@ -595,8 +595,8 @@ export default function Evaluation() {
                 type="submit"
                 className={`w-full py-3.5 px-4 rounded-lg font-semibold transition-colors text-base ${
                   submitting || processingAI
-                    ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                    : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
                 }`}
                 disabled={submitting || processingAI}
               >
@@ -608,7 +608,7 @@ export default function Evaluation() {
           {nextStep?.questionType === "Custom" && (
             <form onSubmit={handleAnswerCustomQuestion} className="space-y-4">
               <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-400 uppercase tracking-wide">
+                <label className="block text-sm font-medium text-gray-600 uppercase tracking-wide">
                   Tu justificación:
                 </label>
                 <textarea
@@ -618,7 +618,7 @@ export default function Evaluation() {
                   rows={4}
                   required
                   disabled={submitting}
-                  className="w-full p-4 text-sm bg-[#0a0a0a] text-white border border-gray-800 rounded-lg focus:outline-none focus:border-[#ff5722] transition-colors resize-none placeholder-gray-600"
+                  className="w-full p-4 text-sm bg-white text-gray-900 border border-gray-200 rounded-lg focus:outline-none focus:border-[#030568] transition-colors resize-none placeholder-gray-400"
                 />
                 <small className="text-gray-500 text-xs block">
                   Proporciona una justificación clara y específica. Respuestas como "no sé" o "..." pueden generar preguntas adicionales.
@@ -628,8 +628,8 @@ export default function Evaluation() {
                 type="submit"
                 className={`w-full py-3.5 px-4 rounded-lg font-semibold transition-colors text-base ${
                   submitting || processingAI || !customAnswer.trim()
-                    ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                    : 'bg-[#ff5722] hover:bg-[#ff5722]/80 text-white'
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-[#030568] hover:bg-[#030568]/80 text-white'
                 }`}
                 disabled={submitting || processingAI || !customAnswer.trim()}
               >
@@ -640,8 +640,8 @@ export default function Evaluation() {
 
           {loading && !nextStep && (
             <div className="flex flex-col items-center py-8">
-              <div className="w-10 h-10 border-4 border-[#ff5722] border-t-transparent rounded-full animate-spin mb-4"></div>
-              <p className="text-gray-400 text-base">Cargando siguiente pregunta...</p>
+              <div className="w-10 h-10 border-4 border-[#030568] border-t-transparent rounded-full animate-spin mb-4"></div>
+              <p className="text-gray-600 text-base">Cargando siguiente pregunta...</p>
             </div>
           )}
         </div>

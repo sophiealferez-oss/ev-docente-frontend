@@ -22,7 +22,11 @@ import EvaluationResults from '../pages/evaluations/EvaluationResults';
 import CutSummaries from '../pages/reports/CutSummaries';
 import SubjectSummaries from '../pages/reports/SubjectSummaries';
 import GenerateSubjectSummary from '../pages/reports/GenerateSubjectSummary';
+import Rankings from '../pages/reports/Rankings';
 import StudentShifts from '../pages/settings/StudentShifts';
+import ScheduleSuggestions from '../pages/ai/ScheduleSuggestions';
+import AICongratulations from '../pages/ai/Congratulations';
+import SentimentAnalysis from '../pages/ai/SentimentAnalysis';
 import NotFound from '../pages/NotFound';
 
 export default function AppRoutes() {
@@ -51,6 +55,10 @@ export default function AppRoutes() {
       <Route path="/cut-summaries" element={<CutSummaries />} />
       <Route path="/subject-summaries" element={<SubjectSummaries />} />
       <Route path="/generate-subject-summary" element={<GenerateSubjectSummary />} />
+      <Route path="/rankings" element={<Rankings />} />
+      <Route path="/schedule-suggestions" element={<ScheduleSuggestions />} />
+      <Route path="/congratulations" element={<AICongratulations />} />
+      <Route path="/sentiment-analysis" element={<SentimentAnalysis />} />
       <Route path="/evaluation/:sessionId" element={<Evaluation />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

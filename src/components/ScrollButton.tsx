@@ -49,7 +49,7 @@ const ScrollButton = () => {
     <div className="fixed bottom-6 right-6 z-50">
       <div className="relative group">
         {/* Botón principal con cursor pointer */}
-        <div className="w-12 h-12 rounded-full bg-[#ff5722] text-white flex items-center justify-center shadow-lg border border-[#ff5722]/30 cursor-pointer group-hover:bg-[#ff5722]/90 transition-all duration-300">
+        <div className="w-12 h-12 rounded-full bg-[#030568] text-white flex items-center justify-center shadow-lg border border-[#030568]/30 cursor-pointer group-hover:bg-[#030568]/90 transition-all duration-300">
           {/* Flecha hacia arriba */}
           <svg
             onClick={handleTopClick}
@@ -73,7 +73,7 @@ const ScrollButton = () => {
         <div className="absolute -top-14 right-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none group-hover:pointer-events-auto">
           <button
             onClick={handleBottomClick}
-            className="w-10 h-10 rounded-full bg-[#ff5722]/90 hover:bg-[#ff5722] text-white flex items-center justify-center shadow-lg border border-[#ff5722]/30"
+            className="w-10 h-10 rounded-full bg-[#030568]/90 hover:bg-[#030568] text-white flex items-center justify-center shadow-lg border border-[#030568]/30"
             aria-label="Ir abajo"
           >
             <svg

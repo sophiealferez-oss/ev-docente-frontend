@@ -284,7 +284,7 @@ export default function IndividualStudentReport() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-20 px-4 pb-12">
+    <div className="min-h-screen bg-white pt-20 px-4 pb-12">
       {/* Hero Section */}
       <div className="relative mb-12 overflow-hidden rounded-2xl">
         <div
@@ -293,16 +293,16 @@ export default function IndividualStudentReport() {
             backgroundImage: `url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1920&q=80')`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/95 to-[#0a0a0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030568] via-[#030568]/95 to-[#030568]/80" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-16">
-          <p className="text-[10px] md:text-xs tracking-widest text-[#ff5722] uppercase mb-3">
+          <p className="text-[10px] md:text-xs tracking-widest text-[#facc15] uppercase mb-3">
             Reporte Individual
           </p>
           <h1 className="font-display text-4xl md:text-6xl tracking-wide text-white mb-4">
             EVALUACIÓN INDIVIDUAL
           </h1>
-          <p className="text-gray-400 text-sm max-w-2xl">
+          <p className="text-white/70 text-sm max-w-2xl">
             Visualiza la evaluación detallada de un estudiante específico
           </p>
         </div>
@@ -310,17 +310,17 @@ export default function IndividualStudentReport() {
 
       <div className="max-w-6xl mx-auto">
         {/* Filtros */}
-        <div className="bg-[#111111] border border-gray-800 p-6 rounded-lg mb-8">
-          <h2 className="text-xl font-semibold text-white mb-6">Filtros de Búsqueda</h2>
+        <div className="bg-white border border-gray-200 p-6 rounded-lg mb-8">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Filtros de Búsqueda</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Carrera */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Carrera</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Carrera</label>
               <select
                 value={filters.programId}
                 onChange={(e) => handleFilterChange('programId', e.target.value)}
-                className="w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent"
+                className="w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent"
               >
                 <option value="">Seleccionar carrera</option>
                 {programs.map(program => (
@@ -333,12 +333,12 @@ export default function IndividualStudentReport() {
 
             {/* Periodo */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Periodo</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Periodo</label>
               <select
                 value={filters.periodId}
                 onChange={(e) => handleFilterChange('periodId', e.target.value)}
                 disabled={!filters.programId}
-                className={`w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent ${
+                className={`w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent ${
                   !filters.programId ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
@@ -353,12 +353,12 @@ export default function IndividualStudentReport() {
 
             {/* Módulo */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Módulo</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Módulo</label>
               <select
                 value={filters.moduleId}
                 onChange={(e) => handleFilterChange('moduleId', e.target.value)}
                 disabled={!filters.periodId}
-                className={`w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent ${
+                className={`w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent ${
                   !filters.periodId ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
@@ -373,12 +373,12 @@ export default function IndividualStudentReport() {
 
             {/* Materia */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Materia</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Materia</label>
               <select
                 value={filters.subjectId}
                 onChange={(e) => handleFilterChange('subjectId', e.target.value)}
                 disabled={!filters.moduleId}
-                className={`w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent ${
+                className={`w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent ${
                   !filters.moduleId ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
@@ -393,12 +393,12 @@ export default function IndividualStudentReport() {
 
             {/* Corte */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Corte</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Corte</label>
               <select
                 value={filters.cutId}
                 onChange={(e) => handleFilterChange('cutId', e.target.value)}
                 disabled={!filters.subjectId}
-                className={`w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent ${
+                className={`w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent ${
                   !filters.subjectId ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
@@ -413,12 +413,12 @@ export default function IndividualStudentReport() {
 
             {/* Estudiante */}
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Estudiante</label>
+              <label className="block text-sm font-medium text-gray-600 mb-2">Estudiante</label>
               <select
                 value={filters.studentId}
                 onChange={(e) => handleFilterChange('studentId', e.target.value)}
                 disabled={!filters.cutId}
-                className={`w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-[#ff5722] focus:border-transparent ${
+                className={`w-full bg-gray-100 border border-gray-700 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-[#030568] focus:border-transparent ${
                   !filters.cutId ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
@@ -435,13 +435,13 @@ export default function IndividualStudentReport() {
 
         {/* Resultado de la Evaluación */}
         {(filters.studentId && filters.cutId) && (
-          <div className="bg-[#111111] border border-gray-800 rounded-lg overflow-hidden mb-8">
-            <div className="p-6 border-b border-gray-800">
-              <h2 className="text-xl font-semibold text-white">
+          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm mb-8">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">
                 Evaluación de {getSelectedStudentName()} - {getSelectedSubjectName()} - {getSelectedCutName()}
               </h2>
               {evaluationSession && (
-                <p className="text-sm text-gray-400 mt-2">
+                <p className="text-sm text-gray-600 mt-2">
                   Estado: <span className={`px-2 py-1 rounded-full text-xs ${
                     evaluationSession.status === 'COMPLETED' ? 'bg-green-500/20 text-green-400' :
                     evaluationSession.status === 'IN_PROGRESS' ? 'bg-yellow-500/20 text-yellow-400' :
@@ -457,31 +457,31 @@ export default function IndividualStudentReport() {
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-gray-400">Cargando evaluación...</div>
+              <div className="p-8 text-center text-gray-600">Cargando evaluación...</div>
             ) : evaluationSession ? (
               <div className="p-6">
                 {/* Resumen de la Evaluación */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-white mb-4">Resumen de la Evaluación</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Resumen de la Evaluación</h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-[#1a1a1a] p-4 rounded-lg">
-                      <p className="text-gray-400 text-sm">Fecha de Registro</p>
-                      <p className="text-white">
+                    <div className="bg-gray-100 p-4 rounded-lg">
+                      <p className="text-gray-600 text-sm">Fecha de Registro</p>
+                      <p className="text-gray-900">
                         {new Date(evaluationSession.registeredAt).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="bg-[#1a1a1a] p-4 rounded-lg">
-                      <p className="text-gray-400 text-sm">Inicio</p>
-                      <p className="text-white">
+                    <div className="bg-gray-100 p-4 rounded-lg">
+                      <p className="text-gray-600 text-sm">Inicio</p>
+                      <p className="text-gray-900">
                         {evaluationSession.startedAt 
                           ? new Date(evaluationSession.startedAt).toLocaleString() 
                           : 'No iniciada'}
                       </p>
                     </div>
-                    <div className="bg-[#1a1a1a] p-4 rounded-lg">
-                      <p className="text-gray-400 text-sm">Finalización</p>
-                      <p className="text-white">
+                    <div className="bg-gray-100 p-4 rounded-lg">
+                      <p className="text-gray-600 text-sm">Finalización</p>
+                      <p className="text-gray-900">
                         {evaluationSession.completedAt 
                           ? new Date(evaluationSession.completedAt).toLocaleString() 
                           : 'No completada'}
@@ -490,16 +490,16 @@ export default function IndividualStudentReport() {
                   </div>
                   
                   {evaluationSession.summary && (
-                    <div className="bg-[#1a1a1a] p-4 rounded-lg mb-6">
-                      <h4 className="text-md font-medium text-white mb-2">Resumen de la Evaluación:</h4>
-                      <p className="text-gray-300">{evaluationSession.summary}</p>
+                    <div className="bg-gray-100 p-4 rounded-lg mb-6">
+                      <h4 className="text-md font-medium text-gray-900 mb-2">Resumen de la Evaluación:</h4>
+                      <p className="text-gray-600">{evaluationSession.summary}</p>
                     </div>
                   )}
                 </div>
 
-                {/* Preguntas Base */}
+                {/* Preguntas base */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-white mb-4">Preguntas Base</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Preguntas base</h3>
                   
                   {baseQuestions.length > 0 ? (
                     <div className="space-y-4">
@@ -507,9 +507,9 @@ export default function IndividualStudentReport() {
                         const answer = baseQuestionAnswers.find(ans => ans.baseQuestionId === question.id);
                         
                         return (
-                          <div key={question.id} className="bg-[#1a1a1a] p-4 rounded-lg border border-gray-700">
+                          <div key={question.id} className="bg-gray-100 p-4 rounded-lg border border-gray-700">
                             <div className="flex justify-between items-start">
-                              <p className="text-gray-300 mb-2">{question.statement}</p>
+                              <p className="text-gray-600 mb-2">{question.statement}</p>
                               {answer && (
                                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                                   answer.score === 5 ? 'bg-green-500/20 text-green-400' :
@@ -517,7 +517,7 @@ export default function IndividualStudentReport() {
                                   answer.score === 3 ? 'bg-yellow-500/20 text-yellow-400' :
                                   answer.score === 2 ? 'bg-orange-500/20 text-orange-400' :
                                   answer.score === 1 ? 'bg-red-500/20 text-red-400' :
-                                  'bg-gray-500/20 text-gray-400'
+                                  'bg-gray-500/20 text-gray-600'
                                 }`}>
                                   {answer.score} / 5
                                 </span>
@@ -535,7 +535,7 @@ export default function IndividualStudentReport() {
 
                 {/* Preguntas Personalizadas */}
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">Preguntas Personalizadas</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Preguntas Personalizadas</h3>
                   
                   {customQuestions.length > 0 ? (
                     <div className="space-y-4">
@@ -543,11 +543,11 @@ export default function IndividualStudentReport() {
                         const answer = customQuestionAnswers.find(ans => ans.customQuestionId === question.id);
                         
                         return (
-                          <div key={question.id} className="bg-[#1a1a1a] p-4 rounded-lg border border-gray-700">
-                            <p className="text-gray-300 mb-2">{question.statementCustom}</p>
+                          <div key={question.id} className="bg-gray-100 p-4 rounded-lg border border-gray-700">
+                            <p className="text-gray-600 mb-2">{question.statementCustom}</p>
                             {answer && (
                               <div className="mt-2">
-                                <p className="text-white text-sm"><strong>Respuesta:</strong> {answer.studentAnswer}</p>
+                                <p className="text-gray-900 text-sm"><strong>Respuesta:</strong> {answer.studentAnswer}</p>
                                 <p className="text-xs text-gray-500 mt-1">Respondida: {new Date(answer.answeredAt).toLocaleString()}</p>
                               </div>
                             )}
@@ -561,7 +561,7 @@ export default function IndividualStudentReport() {
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-gray-400">
+              <div className="p-8 text-center text-gray-600">
                 {filters.studentId && filters.cutId 
                   ? 'No se encontró una evaluación para este estudiante y corte.' 
                   : 'Seleccione un estudiante y un corte para ver la evaluación.'}
