@@ -53,14 +53,14 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
-      {/* Hero Section - Compacto */}
-      <section className="relative py-20 md:py-28 flex items-center justify-center overflow-hidden">
+    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
+      {/* Hero Section */}
+      <section className="relative min-h-[50vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[#030568]" />
 
         <div className="relative z-10 text-center px-4 md:px-6">
           <p className="text-[#facc15] text-xs md:text-sm tracking-[0.3em] uppercase mb-4">Universitaria de Colombia</p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl tracking-wide text-white leading-[0.9]">
+          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-wide text-white leading-[0.9]">
             EVALUACIÓN
             <br />
             <span className="text-[#facc15]">DOCENTE</span>
@@ -72,7 +72,7 @@ export default function Dashboard() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-10 md:py-16 bg-white">
+      <section className="py-10 md:py-16 bg-white flex-grow">
         <div className="max-w-5xl mx-auto px-4 md:px-6">
           {stats.loading ? (
             <div className="text-center text-gray-500 text-sm">Cargando estadísticas...</div>
@@ -95,13 +95,13 @@ export default function Dashboard() {
       </section>
 
       {/* Footer */}
-      <section className="py-8 bg-gray-50 border-t border-gray-200">
+      <footer className="py-8 bg-gray-50 border-t border-gray-200 mt-auto">
         <div className="max-w-5xl mx-auto px-4 md:px-6 text-center">
           <p className="text-[10px] md:text-xs tracking-widest text-gray-400 uppercase">
             Sistema de evaluación docente con IA — Universitaria de Colombia
           </p>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
