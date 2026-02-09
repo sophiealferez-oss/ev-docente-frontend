@@ -28,11 +28,23 @@ import ScheduleSuggestions from '../pages/ai/ScheduleSuggestions';
 import AICongratulations from '../pages/ai/Congratulations';
 import SentimentAnalysis from '../pages/ai/SentimentAnalysis';
 import NotFound from '../pages/NotFound';
+import GestionHub from '../pages/hubs/GestionHub';
+import EvaluacionesHub from '../pages/hubs/EvaluacionesHub';
+import ReportesHub from '../pages/hubs/ReportesHub';
+import IAHub from '../pages/hubs/IAHub';
+import AjustesHub from '../pages/hubs/AjustesHub';
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
+      {/* Hub pages */}
+      <Route path="/gestion" element={<GestionHub />} />
+      <Route path="/evaluaciones" element={<EvaluacionesHub />} />
+      <Route path="/reportes" element={<ReportesHub />} />
+      <Route path="/ia" element={<IAHub />} />
+      <Route path="/ajustes" element={<AjustesHub />} />
+      {/* Gestión */}
       <Route path="/professors" element={<Professors />} />
       <Route path="/students" element={<Students />} />
       <Route path="/programs" element={<Programs />} />
@@ -41,25 +53,31 @@ export default function AppRoutes() {
       <Route path="/modules" element={<Modules />} />
       <Route path="/subjects" element={<Subjects />} />
       <Route path="/cuts" element={<Cuts />} />
-      <Route path="/shifts" element={<Shifts />} />
-      <Route path="/student-shifts" element={<StudentShifts />} />
+      {/* Asignaciones */}
       <Route path="/student-enrollments" element={<StudentEnrollments />} />
       <Route path="/professor-subjects" element={<ProfessorSubjects />} />
       <Route path="/module-subjects" element={<ModuleSubjects />} />
+      {/* Evaluaciones */}
       <Route path="/base-questions" element={<BaseQuestions />} />
       <Route path="/sessions" element={<EvaluationSessions />} />
+      <Route path="/evaluation/:sessionId" element={<Evaluation />} />
+      <Route path="/evaluation-results" element={<EvaluationResults />} />
+      {/* Ajustes */}
+      <Route path="/shifts" element={<Shifts />} />
+      <Route path="/student-shifts" element={<StudentShifts />} />
       <Route path="/shift-schedules" element={<ShiftSchedules />} />
+      {/* Reportes */}
       <Route path="/reports" element={<Reports />} />
       <Route path="/individual-student-report" element={<IndividualStudentReport />} />
-      <Route path="/evaluation-results" element={<EvaluationResults />} />
       <Route path="/cut-summaries" element={<CutSummaries />} />
       <Route path="/subject-summaries" element={<SubjectSummaries />} />
       <Route path="/generate-subject-summary" element={<GenerateSubjectSummary />} />
       <Route path="/rankings" element={<Rankings />} />
+      {/* IA */}
       <Route path="/schedule-suggestions" element={<ScheduleSuggestions />} />
       <Route path="/congratulations" element={<AICongratulations />} />
       <Route path="/sentiment-analysis" element={<SentimentAnalysis />} />
-      <Route path="/evaluation/:sessionId" element={<Evaluation />} />
+      {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
