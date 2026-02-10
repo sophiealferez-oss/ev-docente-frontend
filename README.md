@@ -1,197 +1,150 @@
-# Frontend - Sistema de Evaluación Docente con IA
+# Evaluacion Docente - Frontend
 
-Frontend independiente desarrollado en React + TypeScript + Vite para el sistema de evaluación docente con inteligencia artificial.
+Frontend del Sistema de Evaluacion Docente para la **Universitaria de Colombia**. Aplicacion React + TypeScript que permite gestionar y ejecutar evaluaciones de profesores con inteligencia artificial integrada.
 
-## Características
+---
 
-- **Gestión de Estudiantes**: Crear y visualizar estudiantes
-- **Sesiones de Evaluación**: Crear y administrar sesiones de evaluación
-- **Flujo de Evaluación Completo**:
-  - Responder preguntas base con calificaciones de 1 a 5
-  - Preguntas personalizadas generadas por IA cuando la calificación es baja (< 3.6)
-  - Justificaciones de respuestas para preguntas personalizadas
-  - Validación de respuestas duplicadas
-  - Límite de 3 preguntas custom por pregunta base
+## Stack Tecnologico
 
-## Requisitos Previos
+| Componente | Tecnologia |
+|---|---|
+| Framework | React 19 + TypeScript |
+| Build Tool | Vite 7 |
+| Routing | React Router DOM 7 |
+| Estilos | Tailwind CSS 4 |
+| Graficos | Recharts |
+| Exportacion | ExcelJS, jsPDF |
+| Deploy | Docker + Railway.app |
 
-- Node.js 18+ instalado
-- Backend (MicroServicio-Evaluacion-Docente) corriendo
-- API Key de OpenAI configurada en el backend
-
-## Configuración
-
-### 1. Configurar Variables de Entorno
-
-Crea un archivo `.env` en la raíz del proyecto (o copia `.env.example`):
-
-```bash
-cp .env.example .env
-```
-
-Edita el archivo `.env` con la URL de tu API:
-
-```env
-# URL base del API del backend
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-
-**Valores por entorno:**
-- **Desarrollo local**: `http://localhost:5000/api`
-- **Producción**: `https://tu-dominio.com/api`
-
-### 2. Instalar Dependencias
-
-```bash
-npm install
-```
-
-## Ejecución
-
-```bash
-# Modo desarrollo
-npm run dev
-
-# La aplicación estará disponible en http://localhost:5173
-```
-
-## Build para Producción
-
-```bash
-# Generar build de producción
-npm run build
-
-# Previsualizar build
-npm run preview
-```
-
-Los archivos de producción se generarán en la carpeta `dist/`.
+---
 
 ## Estructura del Proyecto
 
 ```
 frontend-evaluacion-docente/
 ├── src/
-│   ├── components/      # Componentes reutilizables
-│   ├── pages/           # Páginas principales
-│   │   ├── Dashboard.tsx
-│   │   ├── Students.tsx
-│   │   ├── EvaluationSessions.tsx
-│   │   └── Evaluation.tsx
-│   ├── services/        # Servicios API
-│   │   └── api.ts
-│   ├── types/           # Tipos TypeScript
-│   │   └── index.ts
-│   ├── App.tsx          # Componente principal con rutas
-│   ├── App.css          # Estilos principales
-│   └── main.tsx         # Punto de entrada
-├── .env                 # Variables de entorno (no incluido en git)
-├── .env.example         # Ejemplo de variables de entorno
-├── package.json
-└── vite.config.ts
+│   ├── components/              # Componentes reutilizables
+│   │   ├── Header.tsx           # Navegacion responsive (desktop + mobile)
+│   │   ├── Modal.tsx            # Dialogo modal generico
+│   │   ├── SectionHub.tsx       # Grid layout para hubs
+│   │   ├── AnimatedCounter.tsx  # Contadores animados del dashboard
+│   │   ├── CarouselSteps.tsx    # Carrusel de pasos
+│   │   └── ScrollButton.tsx     # Boton volver arriba
+│   ├── pages/                   # Paginas organizadas por modulo
+│   │   ├── Dashboard.tsx        # Inicio con estadisticas
+│   │   ├── academic/            # Gestion academica (CRUD)
+│   │   ├── assignments/         # Asignaciones
+│   │   ├── evaluations/         # Flujo de evaluacion
+│   │   ├── reports/             # Reportes y rankings
+│   │   ├── settings/            # Configuracion
+│   │   ├── ai/                  # Funciones de IA
+│   │   └── hubs/                # Paginas hub de navegacion
+│   ├── services/api.ts          # Cliente API centralizado
+│   ├── types/index.ts           # Interfaces TypeScript
+│   ├── hooks/useDebounce.ts     # Hook de debounce
+│   ├── routes/AppRoutes.tsx     # Configuracion de rutas
+│   └── style/index.css          # Estilos globales + Tailwind
+├── Dockerfile                   # Build multi-stage (Node 20)
+├── docker-compose.yml           # Setup Docker
+└── .env.example                 # Variables de entorno ejemplo
 ```
 
-## Uso
+---
 
-### 1. Crear un Estudiante
+## Modulos
 
-1. Navega a la sección "Estudiantes"
-2. Haz clic en "Nuevo Estudiante"
-3. Completa el formulario con:
-   - Nombres
-   - Apellidos
-   - Email
-   - Código de estudiante
-4. Haz clic en "Crear Estudiante"
+### Dashboard
+- Estadisticas en tiempo real con contadores animados
+- Totales de profesores, estudiantes, programas, sesiones, inscripciones
 
-### 2. Crear una Sesión de Evaluación
+### Gestion Academica
+- CRUD completo: Profesores, Estudiantes, Programas, Materias, Modulos, Periodos, Cortes
+- Filtrado jerarquico: Programa > Periodo > Modulo > Materia
 
-1. Navega a la sección "Sesiones"
-2. Haz clic en "Nueva Sesión"
-3. Selecciona:
-   - Estudiante
-   - Profesor
-   - Programa
-   - Periodo
-   - Módulo
-   - Materia
-   - Corte
-4. Haz clic en "Crear Sesión"
+### Asignaciones
+- Profesor-Materia, Inscripciones de estudiantes, Materia-Modulo
 
-### 3. Realizar una Evaluación
+### Evaluaciones
+- Flujo interactivo de evaluacion con IA
+- Preguntas base (escala 1-5) + preguntas custom generadas por IA para puntajes bajos
+- Gestion de sesiones y resultados detallados
 
-1. En la lista de sesiones, haz clic en "Evaluar"
-2. Responde cada pregunta base seleccionando una calificación (1-5)
-3. Si la calificación es baja (< 3.6):
-   - La IA generará automáticamente una pregunta personalizada
-   - Espera unos segundos mientras se procesa
-   - Responde la pregunta personalizada con una justificación detallada
-4. Continúa hasta completar todas las preguntas
+### Reportes
+- Rankings de profesores con medallas y barras de progreso
+- Reportes individuales por estudiante
+- Resumenes de corte y asignatura generados por IA
+- Exportacion a Excel y PDF
 
-## Flujo de Evaluación con IA
+### Inteligencia Artificial
+- Analisis de sentimiento de respuestas textuales
+- Alertas tempranas para profesores con puntajes bajos
+- Tendencias de rendimiento a lo largo del tiempo
+- Sugerencias de horarios optimizados
+- Felicitaciones personalizadas por IA
 
-### Preguntas Base
-- El estudiante califica aspectos del docente con puntajes de 1 a 5
-- Cada pregunta base aborda un aspecto específico (dominio de materia, claridad, puntualidad, etc.)
+### Ajustes
+- Jornadas y horarios de evaluacion
+- Preguntas base del sistema
+- Configuracion de periodos y cortes
 
-### Preguntas Personalizadas (Custom)
-- Se generan automáticamente cuando la calificación es < 3.6
-- La IA crea preguntas específicas basadas en la pregunta base
-- Máximo 3 preguntas custom por cada pregunta base mal calificada
-- Si la justificación es suficiente, avanza a la siguiente pregunta base
-- Si la justificación es insuficiente (ej: "no sé", "..."), genera otra pregunta custom
+---
 
-### Análisis de IA
-- **Análisis de Score**: Determina si se debe generar una pregunta custom
-- **Análisis de Justificación**: Evalúa si la respuesta del estudiante es suficiente
-- **Generación de Preguntas**: Crea preguntas personalizadas y contextualizadas
-- Todos los análisis se registran en logs con métricas de tokens utilizados
+## Configuracion Local
 
-## Endpoints del Backend
+### Requisitos
+- Node.js 18+
+- Backend corriendo en `http://localhost:5000`
 
-La aplicación se comunica con los siguientes endpoints:
+### Variables de Entorno
 
-- `GET /api/students` - Listar estudiantes
-- `POST /api/students` - Crear estudiante
-- `GET /api/evaluationsession` - Listar sesiones
-- `POST /api/evaluationsession` - Crear sesión
-- `GET /api/evaluations/next-step` - Obtener siguiente pregunta
-- `POST /api/evaluations/answer-base-question` - Responder pregunta base
-- `POST /api/evaluations/answer-custom-question` - Responder pregunta custom
+Crear archivo `.env` en la raiz:
 
-## Validaciones
+```
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_API_KEY=tu-api-key
+```
 
-- No se puede responder la misma pregunta base dos veces en una sesión
-- No se puede responder la misma pregunta custom dos veces en una sesión
-- Máximo 3 preguntas custom por pregunta base
-- Las calificaciones deben estar entre 1 y 5
-- Las justificaciones deben tener al menos 10 caracteres
+### Ejecucion
 
-## Características Técnicas
+```bash
+npm install
+npm run dev
+```
 
-- **React 19** con hooks modernos
-- **TypeScript** para type safety
-- **React Router** para navegación
-- **Vite** para desarrollo rápido
-- **Fetch API** para comunicación con backend
-- **CSS modular** con diseño responsive
-- **Estado local** con useState y useEffect
+La aplicacion estara disponible en `http://localhost:5173`
 
-## Build para Producción
+### Build Produccion
 
 ```bash
 npm run build
 ```
 
-Los archivos de producción se generarán en la carpeta `dist/`.
+Los archivos se generan en `dist/`.
 
-## Notas de Desarrollo
+### Docker
 
-- El backend debe estar corriendo antes de iniciar el frontend
-- La API Key de OpenAI debe estar configurada en el backend
-- Las preguntas custom pueden tardar 2-5 segundos en generarse
-- Los errores 409 indican respuestas duplicadas (comportamiento esperado)
+```bash
+docker build -t ev-docente-frontend .
+docker run -p 3000:3000 ev-docente-frontend
+```
 
-## Soporte
+---
 
-Para reportar problemas o sugerencias, consulta la guía de pruebas en `GUIA_PRUEBAS_POSTMAN.md` en la raíz del proyecto.
+## Navegacion (Rutas)
+
+| Hub | Ruta | Paginas |
+|---|---|---|
+| Dashboard | `/` | Estadisticas generales |
+| Gestion | `/gestion` | Profesores, Estudiantes, Programas, Materias, Modulos |
+| Evaluaciones | `/evaluaciones` | Sesiones, Evaluacion interactiva, Resultados |
+| Reportes | `/reportes` | Rankings, Reportes, Resumenes de corte/asignatura |
+| IA | `/ia` | Sentimiento, Sugerencias, Felicitaciones |
+| Ajustes | `/ajustes` | Jornadas, Horarios, Preguntas base |
+
+---
+
+## Identidad Visual
+
+- Colores: Navy `#030568`, Dorado `#facc15`, Blanco `#ffffff`
+- Diseño responsive (desktop + mobile con drawer)
+- Idioma: Espanol
